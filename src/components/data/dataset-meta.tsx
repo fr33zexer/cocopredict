@@ -21,6 +21,7 @@ export function DatasetMeta({ d }: { d: DatasetDetail }) {
         </h2>
         {d.qualityState === "provisional" && <StatusChip tone="provisional" />}
         <StatusChip tone="neutral" label={d.mode === "demo" ? "Demo publik" : "Dataset pribadi (hanya admin)"} />
+        {d.stale && <StatusChip tone="stale" />}
         {d.archived && <StatusChip tone="stale" label="Diarsipkan (hanya baca)" />}
       </div>
       {d.description && <p className="mt-2 max-w-prose text-sm text-charcoal">{d.description}</p>}

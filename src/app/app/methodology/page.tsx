@@ -51,9 +51,9 @@ export default async function MethodologyPage() {
       <h2 className={h2}>Model</h2>
       <p className={p}>
         Regresi linear berganda dengan dua prediktor, umur pohon (tahun) dan luas lahan, diestimasi dengan ordinary least squares dan
-        intersep. Koefisien selalu dihitung dari observasi yang tersimpan, tidak pernah ditulis tangan. Evaluasi yang direncanakan adalah
-        leave-one-out cross-validation (LOOCV) beserta dua baseline (rata-rata, dan luas saja). Bagian ini belum diimplementasikan; halaman
-        ini baru mencakup data.
+        intersep. Koefisien selalu dihitung dari observasi yang tersimpan, tidak pernah ditulis tangan. Evaluasi leave-one-out cross-validation (LOOCV)
+        menyisihkan satu observasi bergiliran dan melatih ulang tiga model pada sisanya. Studio Model menghitung MAE, RMSE dan
+        R² dari seluruh hasil observasi yang disisihkan. Pembanding memakai rata-rata produksi dan regresi luas saja.
       </p>
 
       <h2 className={h2}>Sumber data</h2>
@@ -200,11 +200,11 @@ export default async function MethodologyPage() {
           mendemonstrasikan proses, bukan sebagai dasar keputusan budidaya atau panen.
         </li>
         <li>
-          Produksi dibagi luas memberi hasil tersirat yang tampak tidak wajar untuk satu hektare kelapa (rentangnya dihitung dari data di{" "}
+          Rentang hasil tersirat dihitung dari produksi dibagi luas pada{" "}
           <Link href="/app/data" className="font-semibold text-forest underline underline-offset-4">
             halaman Data
           </Link>
-          ). Itu sebabnya log pembersihan menahan keputusan satuan (HOLD).
+          . Sumber belum mengonfirmasi skala satuan luas dan definisi produksi (status HOLD di log pembersihan).
         </li>
         <li>
           Sampel kecil dari satu wilayah, dan model hanya memakai dua variabel (umur dan luas). Faktor lain seperti varietas, perawatan, atau

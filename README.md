@@ -2,7 +2,7 @@
 
 Aplikasi pembelajaran untuk memprediksi produksi kelapa dari umur pohon dan luas lahan dengan regresi linear berganda (OLS). Mini project RPL, Mohammad Haykhal Nasution (230170166). Data demo bersifat **provisional**. Baca `AGENTS.md` dan `docs/` sebelum mengubah apa pun.
 
-Status: fondasi (EXEC-01). Belum ada seed data, model, atau prediksi di database.
+Status EXEC-03. Studio Model di `/app/models` memuat versi, evaluasi LOOCV dan diagnostik. Dataset demo Aceh bersifat provisional.
 
 ## Prasyarat
 
@@ -29,7 +29,8 @@ npm run dev
 | `npm run data:verify` | SHA-256 seed vs manifest, header, 26 baris, kecocokan ID dengan referensi pilot |
 | `npm run db:migrate` | Terapkan `db/migrations/*.sql` (idempoten, tercatat di `app.schema_migrations`) |
 | `npm run db:role` | Buat password acak untuk `app_runtime`, tulis ke `.env.local` (`--rotate` untuk ganti) |
-| `npm run db:seed` | Hanya memverifikasi seed; penulisan ke DB belum ada (EXEC-02), keluar dengan kode 2 |
+| `npm run db:seed` | Memverifikasi checksum dan memuat seed demo secara idempoten |
+| `npm run db:train-demo` | Dengan server lokal di `http://localhost:3100`, latih dan aktifkan demo DEV melalui sesi admin (`TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`). Jika revisi ini sudah aktif, baca hasilnya. |
 | `npm run test:integration` | Vitest terhadap DB dev. Bagian HTTP butuh `npm run build` dan `npx next start -p 3100` yang sedang berjalan |
 | `npm run test:e2e` | Playwright (memakai hasil `npm run build`) |
 | `npm run bundle:check` | Cari secret di `.next/static` setelah build |

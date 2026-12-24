@@ -144,7 +144,7 @@ export function UnitNotes({ a }: { a: DatasetAnalytics }) {
       </p>
       {a.dataset.qualityState === "provisional" && (
         <p className="mt-2 max-w-prose text-sm leading-relaxed text-charcoal">
-          Rentang itu tampak tidak wajar untuk satu hektare kelapa. Karena itu skala satuan luas dan definisi produksi sumber belum terverifikasi
+          Rentang hasil tersirat dihitung dari data. Sumber belum mengonfirmasi skala satuan luas dan definisi produksi
           (status HOLD di log pembersihan, langkah 11). Nilai tidak dikoreksi, tidak dikonversi, dan seluruh perhitungan memakai angka as reported.
         </p>
       )}

@@ -37,6 +37,8 @@ export type DatasetSummary = {
   periodKey: string;
   revision: number;
   hasActiveModel: boolean;
+  activeModelRevision: number | null;
+  stale: boolean;
   archived: boolean;
   createdAt: string;
 };
@@ -54,13 +56,15 @@ type Row = {
   period_key: string;
   revision: number;
   active_model_run_id: string | null;
+  active_revision?: number | null;
   archived_at: Date | null;
   created_at: Date;
 };
 
 // created_by is intentionally never selected: it would leak the admin's user id to guests.
 const COLUMNS = `id, slug, name, description, mode, visibility, quality_state,
-  production_unit, area_unit, period_key, revision, active_model_run_id, archived_at, created_at`;
+  production_unit, area_unit, period_key, revision, active_model_run_id, archived_at, created_at,
+  (select m.dataset_revision from app.model_runs m where m.id = datasets.active_model_run_id) as active_revision`;
 
 function toSummary(r: Row): DatasetSummary {
   return {
@@ -76,6 +80,8 @@ function toSummary(r: Row): DatasetSummary {
     periodKey: r.period_key,
     revision: r.revision,
     hasActiveModel: r.active_model_run_id !== null,
+    activeModelRevision: r.active_revision ?? null,
+    stale: r.active_revision != null && r.revision > r.active_revision,
     archived: r.archived_at !== null,
     createdAt: r.created_at.toISOString(),
   };

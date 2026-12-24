@@ -70,7 +70,7 @@ export default async function LandingPage() {
                   Dataset demo: <strong>{demo.name}</strong>
                 </p>
                 {demo.qualityState === "provisional" && <StatusChip tone="provisional" />}
-                {demo.hasActiveModel ? (
+                {demo.stale ? <StatusChip tone="stale" /> : demo.hasActiveModel ? (
                   <StatusChip tone="active" />
                 ) : (
                   <StatusChip tone="neutral" label="Belum ada model aktif" />

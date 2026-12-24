@@ -50,7 +50,7 @@ export default async function OverviewPage() {
               <div className="flex flex-wrap gap-2">
                 {d.qualityState === "provisional" && <StatusChip tone="provisional" />}
                 {d.visibility === "private" && <StatusChip tone="neutral" label="Privat (hanya admin)" />}
-                {d.hasActiveModel ? <StatusChip tone="active" /> : <StatusChip tone="neutral" label="Belum ada model aktif" />}
+                {d.stale ? <StatusChip tone="stale" /> : d.hasActiveModel ? <StatusChip tone="active" /> : <StatusChip tone="neutral" label="Belum ada model aktif" />}
               </div>
             </li>
           ))}

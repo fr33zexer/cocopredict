@@ -9,12 +9,12 @@ export default function PredictPage() {
     <>
       <PageHeader
         title="Prediksi"
-        lead="Perkiraan produksi dari umur pohon dan luas lahan. Formulir baru ditampilkan setelah ada model yang dilatih dari data nyata dan diaktifkan."
+        lead="Status model aktif dan revisi data tersedia di Studio Model."
       />
       <ResultCard
         result={null}
         emptyTitle="Prediksi belum tersedia"
-        emptyBody="Belum ada model aktif. Model dilatih dari observasi nyata dan diaktifkan secara eksplisit oleh admin pada tahap berikutnya. Sampai saat itu aplikasi tidak menampilkan angka prediksi apa pun."
+        emptyBody="Halaman ini masih dalam pengembangan. Evaluasi model sudah dapat ditinjau di Studio Model."
       />
     </>
   );

@@ -10,7 +10,9 @@ export function StaleBanner({
   runRevision,
   datasetRevision,
   isAdmin,
+  datasetSlug,
 }: {
+  datasetSlug?: string;
   runRevision: number;
   datasetRevision: number;
   isAdmin: boolean;
@@ -23,9 +25,9 @@ export function StaleBanner({
         <p>
           <strong className="font-semibold">Model belum memakai revisi terbaru.</strong> Model dilatih pada revisi{" "}
           <span className="tnum">{runRevision}</span>, data sekarang berada di revisi{" "}
-          <span className="tnum">{datasetRevision}</span>. Prediksi di bawah memakai model lama.{" "}
+          <span className="tnum">{datasetRevision}</span>. Model aktif masih memakai data lama.{" "}
           {isAdmin ? (
-            <Link href="/app/models" className="font-semibold underline underline-offset-2">
+            <Link href={datasetSlug ? "/app/models?dataset=" + datasetSlug : "/app/models"} className="font-semibold underline underline-offset-2">
               Buka Studio Model untuk melatih ulang
             </Link>
           ) : (
