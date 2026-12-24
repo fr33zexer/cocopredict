@@ -1,0 +1,11 @@
+candidate,n,observation_level,tree_age,area,production,raw_access,decision,reason
+Alghifari 2026 (Aceh Barat Daya),26,Petani,Ya,Ya,Ya,Lampiran 2,HOLD - prioritas verifikasi,Tiga variabel pada satu baris; masalah definisi/satuan luas dan produksi
+Damanik & Effendy 2009 (Indragiri Hilir),20,Petani,Ya,Ya,Ya,Lampiran 1 dan 2,HOLD - alternatif,Join 1:1; audit 0 dari 20 konsisten jika definisi sebanding
+Winarti et al. 2022 (Jambi),83,Petani,Ya,Ya,Ya,Tidak ditemukan,REQUEST DATA,Artikel menyediakan ringkasan bukan mikrodata
+Wardana 2026 (Donggala),36,Petani,Ya,Ya,Ya,Tidak ditemukan,REQUEST DATA,Naskah/data belum tersedia secara publik
+Lamusa 2005 (Donggala),35,Petani,Ya,Ya,Ya,Tidak ditemukan,REQUEST DATA,Ringkasan saja
+Keritang dan Reteh (Riau),8,Petani,Ya (rentang),Ya,Ya,Lampiran 7,REJECT,Luas tetap 1 ha; pengaruh luas tidak dapat diestimasi
+Kerala CDB 2012-13,1933,Holding,Umur tidak ada di mikrodata publik,Ya,Ya,Agregat,REJECT saat ini,Umur+luas+produksi per holding tidak tersedia
+Meranti sustainability survey,152,Petani,Ya,Ya,Tidak,Tidak relevan,REJECT,Target produksi tidak tersedia
+Igal 2021,43,Petani,Distribusi,Distribusi,Agregat,Agregat,REJECT,Tidak ada pengaitan pada baris petani
+Philippines IFHS 2003,6615,Record,Tidak ditemukan,Ya,Ya,Registrasi,REJECT,Umur tanaman tidak tersedia

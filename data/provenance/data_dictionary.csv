@@ -1,0 +1,15 @@
+column,role,unit,source,meaning
+respondent_id,identifier,text,Generated from original row/code,ID pseudonim; bukan fitur model
+tree_age_years,X1,year,Aceh Lampiran 2 / Riau Lampiran 2,Umur tanaman kelapa bukan umur petani
+area_ha_as_reported,X2,ha as reported,Aceh Lampiran 2,Luas lahan tertulis; verifikasi definisi dan satuan belum selesai
+production_kg_per_year_as_reported,Y,kg/year as reported,Aceh Lampiran 2 + BAB IV,Produksi selama setahun menurut naskah; definisi produk perlu konfirmasi
+area_ha,X2,ha,Riau Lampiran 1,Luas areal usahatani polikultur bukan khusus luas tanaman kelapa
+production_nuts_per_year,Y,nuts/year,Riau Lampiran 1,Produksi total kelapa sebagaimana ditulis
+tenaga_kerja_HOK_raw,excluded,HOK,Aceh Lampiran 2,Data asli bukan fitur wajib; dipertahankan untuk keterlacakan
+pupuk_kg_raw,excluded,kg,Aceh Lampiran 2,Data asli bukan fitur wajib; dipertahankan untuk keterlacakan
+tenaga_kerja_produktif_raw,excluded,count,Riau Lampiran 1,Data tenaga kerja produktif sesuai tabel
+jumlah_pohon_raw,audit,count,Riau Lampiran 2,Jumlah pohon yang tertulis; status produktif belum terkonfirmasi
+produksi_per_pohon_raw,audit,nuts/palm/year,Riau Lampiran 2,Rentang atau angka tunggal hasil per pohon
+implied_kg_per_ha_year,derived audit,kg/ha/year,Aceh production / area,Hasil pembagian bukan nilai asli
+implied_nuts_per_palm_year,derived audit,nuts/palm/year,Riau production / palm count,Hasil pembagian bukan nilai asli
+cooks_distance,derived audit,dimensionless,OLS diagnostic,Ukuran pengaruh observasi pada estimasi model

@@ -1,0 +1,15 @@
+step,candidate,operation,rows_in,rows_out,values_changed,decision
+1,Aceh,Ekstraksi langsung Lampiran 2 PDF halaman 110,26,26,0,Raw semua 6 kolom dan penunjuk halaman
+2,Riau,Ekstraksi kolom relevan Lampiran 1 halaman PDF 13,20,20,0,Nama tidak disalin - nomor baris dipertahankan
+3,Riau,Ekstraksi kolom relevan Lampiran 2 halaman PDF 14,20,20,0,Nama tidak disalin - nomor baris dipertahankan
+4,Riau,Pencocokan nomor baris dan pemeriksaan kesesuaian nama,20,20,0,Join satu-ke-satu; 3 variasi ejaan diperiksa
+5,Aceh,Seragamkan ID dan parsing umur luas produksi sebagai angka,26,26,0,Format berubah; besaran tetap sama
+6,Riau,Seragamkan ID dan parsing angka ribuan/desimal Indonesia,20,20,0,Format berubah; besaran tetap sama
+7,Aceh,Periksa missing duplikasi ID dan nilai nonpositif,26,26,0,Tidak ditemukan masalah teknis tersebut
+8,Riau,Periksa missing duplikasi ID dan nilai nonpositif,20,20,0,Tidak ditemukan masalah teknis tersebut
+9,Aceh,Seleksi kolom model ID umur luas produksi,26,26,0,Tenaga kerja/pupuk tetap di raw dan audit
+10,Riau,Seleksi kolom model ID umur luas produksi,20,20,0,Jumlah pohon dan produksi/pohon tetap di raw dan audit
+11,Aceh,Audit produktivitas tersirat dan observasi berpengaruh,26,26,0,HOLD definisi dan skala satuan
+12,Riau,Audit produksi total per jumlah pohon terhadap rentang sumber,20,20,0,HOLD karena 0/20 sesuai dengan asumsi definisi sebanding
+13,Keduanya,Pemeriksaan IQR dan Cook distance,46,46,0,Flag saja - tidak menghapus outlier
+14,Keduanya,Penguncian dataset pelatihan final,46,46,0,BELUM DISETUJUI; kedua kandidat tetap terpisah

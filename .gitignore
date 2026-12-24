@@ -1,0 +1,39 @@
+# Dependencies and build output
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+.next/
+out/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+/blob-report/
+/playwright/.cache/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment and secrets (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Platform
+.vercel/
+/supabase/.temp/
+/supabase/.branches/
+
+# Local-only material (photos pending rights approval, private evidence)
+_local/
+Private_Evidence/

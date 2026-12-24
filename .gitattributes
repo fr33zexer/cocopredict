@@ -1,0 +1,19 @@
+# Source: LF on every OS (consistent with Prettier/ESLint)
+* text=auto eol=lf
+
+# data/**: byte-exact. No line-ending conversion on add, checkout or clone,
+# so the SHA-256 of the seed stays identical even when core.autocrlf=true.
+data/** -text
+
+# Binary
+*.webp binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pdf  binary
+*.woff2 binary
+*.ico  binary
+
+# Windows scripts
+*.cmd text eol=crlf
+*.bat text eol=crlf

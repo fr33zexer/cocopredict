@@ -1,0 +1,14 @@
+{
+  "seed_file": "Aceh_CLEANED_PROVISIONAL.csv",
+  "sha256": "4f293d374ede596bec06acfc8a92893a10c640385331a749337b6a6b46c75d72",
+  "row_count": 26,
+  "source": "Alghifari (2026), Appendix 2, PDF page 110; BAB IV annual production definition",
+  "source_url": "https://repository.unmuha.ac.id/id/eprint/3340/",
+  "original_pdf_sha256": "5e5242524438258d70711948c29096459b2f0d5d895649f673233a79385d7421",
+  "status": "provisional",
+  "provenance": "secondary actual observations; pseudonymized; source values retained",
+  "area_unit": "ha as reported; unresolved verification",
+  "production_unit": "kg/year as reported; unresolved production definition",
+  "eligible_for": "demonstration only, subject to owner confirmation before public publication",
+  "exclude_other_candidates_from_training": true
+}
