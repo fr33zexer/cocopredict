@@ -1,0 +1,49 @@
+{
+  "name": "cocopredict",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CocoPredict: prediksi produksi kelapa (regresi linear berganda, OLS). Mini project RPL.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "test:e2e": "playwright test",
+    "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
+    "db:role": "tsx --env-file=.env.local scripts/provision-runtime-role.ts",
+    "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "data:verify": "tsx scripts/verify-data.ts",
+    "bundle:check": "tsx --env-file=.env.local scripts/check-bundle.ts",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run data:verify"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "postgres": "4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

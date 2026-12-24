@@ -1,0 +1,16 @@
+/**
+ * Display formatting only (Indonesian locale: decimal comma, dot for thousands).
+ * Values passed in are raw numbers; nothing here is used for calculation or storage.
+ */
+const idNumber = (maximumFractionDigits: number, minimumFractionDigits = 0) =>
+  new Intl.NumberFormat("id-ID", { maximumFractionDigits, minimumFractionDigits });
+
+export function formatNumber(value: number, digits = 2): string {
+  if (!Number.isFinite(value)) return "tidak terdefinisi";
+  // Intl uses U+2212 only for some locales; keep a plain hyphen-minus so copied values parse.
+  return idNumber(digits).format(value).replace("\u2212", "-");
+}
+
+export function formatInteger(value: number): string {
+  return formatNumber(value, 0);
+}

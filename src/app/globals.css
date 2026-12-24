@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Palette and contrast ratios: docs/agent/EXEC-00_REPORT.md section 5.1.
+ * Contrast is asserted by tests/unit/design-tokens.test.ts, which reads these values.
+ * Semantic roles: ochre = needs attention (provisional, stale, extrapolation);
+ * clay = physically invalid or error; forest/sage = normal.
+ */
+@theme {
+  --color-forest: #173d32;
+  --color-ivory: #f5f3eb;
+  --color-charcoal: #252b28;
+  --color-sage: #90a888;
+  --color-sage-ink: #4f6b4a;
+  --color-ochre: #b78043;
+  --color-ochre-ink: #7a4f1b;
+  --color-ochre-wash: #f1e3cc;
+  --color-ochre-lite: #c9954f;
+  --color-clay: #9a3b2b;
+  --color-clay-wash: #f3ddd6;
+  --color-muted: #5b655f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    font-feature-settings: "tnum" 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-ochre-lite);
+  }
+  ::selection {
+    background: var(--color-sage);
+    color: var(--color-forest);
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
