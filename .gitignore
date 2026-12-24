@@ -34,6 +34,11 @@ Thumbs.db
 /supabase/.temp/
 /supabase/.branches/
 
-# Local-only material (photos pending rights approval, private evidence)
+# Local-only material
 _local/
 Private_Evidence/
+
+# Catatan dan berkas bantu lokal
+_ai/
+AGENTS.md
+CLAUDE.md

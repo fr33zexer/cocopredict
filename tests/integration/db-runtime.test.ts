@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getSql } from "@/server/db/client";
 
-// Regression test for the EXEC-01 hang: with postgres.js default pipelining, concurrent queries on
+// Regression test for a hang: with postgres.js default pipelining, concurrent queries on
 // the single runtime connection never returned behind the Supabase transaction pooler.
 describe("runtime database client (app_runtime via transaction pooler)", () => {
   it("answers concurrent queries on its single connection", async () => {

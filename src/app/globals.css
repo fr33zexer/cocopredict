@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Palette and contrast ratios: docs/agent/EXEC-00_REPORT.md section 5.1.
+ * Design tokens. Forest, ivory, sage and ochre palette.
  * Contrast is asserted by tests/unit/design-tokens.test.ts, which reads these values.
  * Semantic roles: ochre = needs attention (provisional, stale, extrapolation);
  * clay = physically invalid or error; forest/sage = normal.

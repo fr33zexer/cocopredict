@@ -21,7 +21,7 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// [foreground, background, ratio claimed in EXEC-00 report section 5.1]
+// [foreground, background, documented contrast ratio]
 const PAIRS: Array<[string, string, number]> = [
   ["forest", "ivory", 10.8],
   ["charcoal", "ivory", 12.99],
@@ -37,7 +37,7 @@ const PAIRS: Array<[string, string, number]> = [
 ];
 
 describe("design tokens", () => {
-  it("defines the palette from the EXEC-00 report", () => {
+  it("defines the base palette", () => {
     expect(token("forest")).toBe("#173d32");
     expect(token("ivory")).toBe("#f5f3eb");
     expect(token("ochre")).toBe("#b78043");

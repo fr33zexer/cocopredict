@@ -12,7 +12,7 @@ const globalForSql = globalThis as unknown as { __cocoSql?: Sql };
  *
  * `max_pipeline: 1` is REQUIRED. By default postgres.js pipelines several queries on one
  * connection; behind the transaction pooler that made concurrent queries (two Server
- * Components rendering at once) hang forever. Reproduced and fixed in EXEC-01; guarded by
+ * Components rendering at once) hang forever. Guarded by
  * tests/integration/db-runtime.test.ts.
  * Created lazily so `next build` never needs the database.
  */

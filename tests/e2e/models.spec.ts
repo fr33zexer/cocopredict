@@ -20,7 +20,7 @@ test("guest reviews demo, admin trains and activates a private version", async (
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.screenshot({ path: path.resolve("docs/agent/EXEC-03_screens", "models-" + width + ".png"), fullPage: true });
+      await page.screenshot({ path: path.resolve("_ai/reports/screens", "models-" + width + ".png"), fullPage: true });
     }
 
     await page.setViewportSize({ width: 1440, height: 900 });

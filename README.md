@@ -1,44 +1,84 @@
 # CocoPredict
 
-Aplikasi pembelajaran untuk memprediksi produksi kelapa dari umur pohon dan luas lahan dengan regresi linear berganda (OLS). Mini project RPL, Mohammad Haykhal Nasution (230170166). Data demo bersifat **provisional**. Baca `AGENTS.md` dan `docs/` sebelum mengubah apa pun.
+Aplikasi web untuk memperkirakan produksi kelapa (_Cocos nucifera_) dari umur pohon dan luas lahan dengan regresi linear berganda (OLS). Dibuat sebagai mini project mata kuliah Rekayasa Perangkat Lunak (RPL).
 
-Status EXEC-03. Studio Model di `/app/models` memuat versi, evaluasi LOOCV dan diagnostik. Dataset demo Aceh bersifat provisional.
+## Fitur
 
-## Prasyarat
+- Halaman data: tabel observasi, statistik ringkas, diagram sebar, dan ekspor CSV.
+- Pengelolaan dataset oleh admin: buat dataset, tambah dan ubah observasi, impor CSV dengan pratinjau, arsip, dan riwayat perubahan.
+- Halaman model: pelatihan regresi linear berganda, evaluasi leave-one-out (LOOCV), perbandingan dengan dua model pembanding, diagnostik, dan versi model.
+- Halaman metodologi: penjelasan sumber data dan cara hitung.
+- Login admin. Tamu hanya bisa melihat data demo dan hasil modelnya.
 
-- Node.js >= 22.12, npm
-- Satu project Supabase **dev** (bukan produksi) dengan signup publik dimatikan dan satu pengguna admin
+Halaman prediksi dan riwayat prediksi masih dalam pengembangan.
 
-## Setup
+## Teknologi
+
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4
+- Supabase (PostgreSQL dan Auth), postgres.js, Zod
+- Vitest dan Playwright
+
+## Cara menjalankan
+
+Yang dibutuhkan:
+
+- Node.js 22.12 atau lebih baru dan npm
+- Satu project Supabase untuk development, dengan pendaftaran publik dimatikan dan satu pengguna admin
+
+Pasang dependensi dan siapkan environment:
 
 ```bash
 npm install
-cp .env.example .env.local      # isi nilai; .env.local tidak pernah di-commit
-npm run db:migrate              # session pooler (5432), role postgres
-npm run db:role                 # sekali: set password role app_runtime dan perbarui DATABASE_URL
+cp .env.example .env.local
+```
+
+Isi `.env.local` sesuai komentar di dalamnya. Berkas ini tidak ikut di-commit.
+
+Siapkan database:
+
+```bash
+npm run db:migrate
+npm run db:role      # sekali saja, mengisi password role app_runtime di .env.local
+npm run db:seed
+```
+
+Latih model data demo. Perintah ini membutuhkan server lokal di port 3100:
+
+```bash
+npm run build
+npm run start -- -p 3100
+
+# di terminal lain
+npm run db:train-demo
+```
+
+Jalankan mode development:
+
+```bash
 npm run dev
 ```
 
-`DATABASE_URL` (runtime) harus memakai role `app_runtime` lewat **transaction pooler** (port 6543). `MIGRATION_DATABASE_URL` memakai session pooler (port 5432) dan hanya untuk lokal.
+## Pengujian
 
-## Script
+```bash
+npm run verify             # lint, typecheck, unit test, dan pemeriksaan data
+npm run build
+npm run test:integration   # butuh database development dan server di port 3100
+npm run test:e2e           # Playwright, jalankan setelah build
+npm run bundle:check       # memastikan tidak ada secret di bundle browser
+```
 
-| Perintah | Fungsi |
-|---|---|
-| `npm run lint` / `typecheck` / `test` | ESLint, `tsc --noEmit`, Vitest (unit, tanpa DB) |
-| `npm run data:verify` | SHA-256 seed vs manifest, header, 26 baris, kecocokan ID dengan referensi pilot |
-| `npm run db:migrate` | Terapkan `db/migrations/*.sql` (idempoten, tercatat di `app.schema_migrations`) |
-| `npm run db:role` | Buat password acak untuk `app_runtime`, tulis ke `.env.local` (`--rotate` untuk ganti) |
-| `npm run db:seed` | Memverifikasi checksum dan memuat seed demo secara idempoten |
-| `npm run db:train-demo` | Dengan server lokal di `http://localhost:3100`, latih dan aktifkan demo DEV melalui sesi admin (`TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD`). Jika revisi ini sudah aktif, baca hasilnya. |
-| `npm run test:integration` | Vitest terhadap DB dev. Bagian HTTP butuh `npm run build` dan `npx next start -p 3100` yang sedang berjalan |
-| `npm run test:e2e` | Playwright (memakai hasil `npm run build`) |
-| `npm run bundle:check` | Cari secret di `.next/static` setelah build |
-| `npm run verify` | lint + typecheck + test + data:verify |
+## Sumber data
 
-## Catatan keamanan
+Data demo berisi 26 observasi petani di Aceh dengan identitas disamarkan, diambil dari skripsi Alghifari (2026), Lampiran 2, di [repository Universitas Muhammadiyah Aceh](https://repository.unmuha.ac.id/id/eprint/3340/).
 
-- Schema `app` privat: tidak ada grant untuk `anon`, `authenticated`, `service_role`, dan PUBLIC, dan tidak ada di exposed schemas Data API.
-- Setiap service yang mengubah data memanggil `requireAdmin()` (Supabase `getUser()` + `ADMIN_USER_IDS`) sebagai pernyataan pertama.
-- Migrasi baru yang membuat tabel atau fungsi harus mengulang blok `REVOKE` dari `0003_privileges_and_rls.sql`.
-- Jangan commit `.env.local`, jangan taruh foto di `public/`, jangan deploy sebelum owner menyetujui data dan foto.
+Data ini berstatus **provisional**. Skala satuan luas lahan dan definisi produksi belum bisa dipastikan, sehingga hasilnya hanya untuk demonstrasi dan tidak bisa dijadikan acuan agronomi. Rincian pembersihan data ada di folder `data/`.
+
+## Kredit foto
+
+Foto: [Pexels](https://www.pexels.com/).
+
+## Pemilik
+
+Mohammad Haykhal Nasution (NIM 230170166)
