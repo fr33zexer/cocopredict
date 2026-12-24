@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["postgres"],
+  // The methodology page reads data/provenance (metadata only) at request time.
+  outputFileTracingIncludes: { "/app/methodology": ["./data/provenance/cleaning_log.csv", "./data/provenance/data_dictionary.csv"] },
   async headers() {
     return [
       {

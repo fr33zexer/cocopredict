@@ -16,7 +16,9 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [["list"]],
-  timeout: 60_000,
+  timeout: 120_000,
+  // The DEV database is remote, so server-rendered pages and mutations take a few seconds.
+  expect: { timeout: 20_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",

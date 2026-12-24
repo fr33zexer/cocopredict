@@ -1,24 +1,36 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { verifySeed, type SeedManifest } from "../src/lib/seed-verify";
+import { connectWithRetry } from "../src/lib/pg-connect";
+import { seedDemoDataset, SeedError } from "../src/lib/seed-db";
 
 /**
- * Entry point for `npm run db:seed`.
- * EXEC-01 only provides the guard: the seed file is verified against the manifest before
- * anything else may happen. Writing the 26 observations to the database (idempotently, with
- * audit event and no overwrite of admin changes) is EXEC-02 work, so this script stops here
- * with a non-zero exit code instead of pretending to seed.
+ * `npm run db:seed`: idempotent seed of the provisional Aceh demo dataset (see src/lib/seed-db.ts).
+ * Connects as the least-privilege runtime role (DATABASE_URL), verifies the SHA-256 first.
  */
 const root = path.resolve(__dirname, "..");
-const manifest = JSON.parse(readFileSync(path.join(root, "data/seed/seed_manifest.json"), "utf8")) as SeedManifest;
-const result = verifySeed(readFileSync(path.join(root, "data/seed", manifest.seed_file)), manifest);
+const manifest = JSON.parse(readFileSync(path.join(root, "data/seed/seed_manifest.json"), "utf8"));
+const bytes = readFileSync(path.join(root, "data/seed", manifest.seed_file));
 
-if (!result.ok) {
-  for (const e of result.errors) console.error(`ERROR: ${e}`);
-  console.error("Seed verification failed. Nothing was written.");
-  process.exit(1);
+async function main() {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    console.error("DATABASE_URL is not set (see .env.example).");
+    process.exit(1);
+  }
+  const sql = await connectWithRetry(url);
+  try {
+    const r = await seedDemoDataset(sql, bytes, manifest);
+    console.log(
+      `seed ok: dataset ${r.datasetCreated ? "created" : "already present"}, ` +
+        `${r.rowsInserted} inserted, ${r.rowsExisting} already existed, revision ${r.revision}, ` +
+        `data_event ${r.eventWritten ? "written" : "not written (nothing changed)"}`,
+    );
+  } catch (e) {
+    console.error(e instanceof SeedError ? e.message : `seed failed: ${(e as Error).message}`);
+    process.exitCode = 1;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
 }
 
-console.log(`Seed file verified (sha256 ${result.sha256.slice(0, 12)}..., ${result.rows.length} rows).`);
-console.error("db:seed is not implemented yet: database seeding belongs to EXEC-02. Nothing was written.");
-process.exit(2);
+void main();

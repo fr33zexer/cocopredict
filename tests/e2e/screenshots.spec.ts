@@ -1,14 +1,14 @@
 import path from "node:path";
 import { test } from "@playwright/test";
 
-const out = path.resolve(__dirname, "../../docs/agent/EXEC-01_screens");
+const out = path.resolve(__dirname, "../../docs/agent/EXEC-02_screens");
 
-const shots: Array<{ name: string; url: string; width: number; height: number; full?: boolean }> = [
-  { name: "landing-desktop", url: "/", width: 1440, height: 900, full: true },
-  { name: "workspace-overview-desktop", url: "/app", width: 1440, height: 900 },
-  { name: "predict-empty-desktop", url: "/app/predict", width: 1440, height: 900 },
-  { name: "workspace-overview-mobile", url: "/app", width: 390, height: 844 },
-  { name: "login-desktop", url: "/login", width: 1440, height: 900 },
+// Only the two pages this phase changed, as a guest, on the real DEV data.
+const shots: Array<{ name: string; url: string; width: number; height: number }> = [
+  { name: "data-desktop", url: "/app/data", width: 1440, height: 900 },
+  { name: "data-mobile", url: "/app/data", width: 390, height: 844 },
+  { name: "methodology-desktop", url: "/app/methodology", width: 1440, height: 900 },
+  { name: "methodology-mobile", url: "/app/methodology", width: 390, height: 844 },
 ];
 
 for (const s of shots) {
@@ -16,6 +16,6 @@ for (const s of shots) {
     await page.setViewportSize({ width: s.width, height: s.height });
     await page.goto(s.url);
     await page.waitForLoadState("networkidle");
-    await page.screenshot({ path: path.join(out, `${s.name}.png`), fullPage: s.full ?? false });
+    await page.screenshot({ path: path.join(out, `${s.name}.png`), fullPage: true });
   });
 }

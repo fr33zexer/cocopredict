@@ -2,11 +2,14 @@
 export class HttpError extends Error {
   readonly status: number;
   readonly code: string;
-  constructor(status: number, code: string, message: string) {
+  /** Optional structured, client-safe detail (for example the validation report of a rejected import). */
+  readonly details?: unknown;
+  constructor(status: number, code: string, message: string, details?: unknown) {
     super(message);
     this.name = "HttpError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
