@@ -4,7 +4,7 @@ import { cleanupTestData, countTestRows, ownerSql } from "../integration/helpers
 import { expect, test, createTrainedDataset, expectNoSidewaysScroll, signIn } from "./helpers";
 
 // Run with: SCREENSHOTS=1 npx playwright test screenshots
-const out = path.resolve(__dirname, "../../_ai/reports/screens/exec05");
+const out = path.resolve(__dirname, "../../_ai/reports/screens/halaman");
 const SIZES = [[1440, 900], [768, 1024], [390, 844]] as const;
 
 /** Loads lazy images by scrolling through, then returns to the top. */

@@ -1,49 +1,187 @@
+<div align="center">
+
+<a href="https://www.cocopredict.web.id/">
+  <img src="docs/screenshots/beranda.webp" alt="Beranda CocoPredict: foto buah kelapa dan bar prediksi dengan hasil 3.291 kg per tahun" width="100%">
+</a>
+
 # CocoPredict
 
-Aplikasi web untuk memperkirakan produksi kelapa (_Cocos nucifera_) dari umur pohon dan luas lahan dengan regresi linear berganda (OLS). Dibuat sebagai mini project mata kuliah Rekayasa Perangkat Lunak (RPL).
+**Perkiraan hasil kelapa setahun dari umur pohon dan luas lahan, lengkap dengan seberapa jauh perkiraannya bisa meleset.**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white)](https://cocopredict.vercel.app/)
+
+**[cocopredict.web.id](https://www.cocopredict.web.id/)** · [cocopredict.vercel.app](https://cocopredict.vercel.app/)
+
+</div>
+
+## Tentang
+
+Hasil kebun kelapa sulit ditebak hanya dengan kira-kira. CocoPredict mencari pola dari catatan petani dengan **regresi linear berganda**, lalu memakainya untuk memperkirakan produksi setahun dari umur pohon dan luas lahan.
+
+Tujuannya memperlihatkan alur lengkap sebuah model, dari data mentah sampai prediksi, dengan setiap angka yang bisa ditelusuri. Ini mini project mata kuliah Rekayasa Perangkat Lunak, bukan layanan penyuluhan pertanian.
+
+## Tampilan
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/prediksi.webp" alt="Halaman Prediksi dengan hasil 3.291,3 kg per tahun"><br><sub><b>Prediksi.</b> Umur 20 tahun dan luas 0,03 ha.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/prediksi-negatif.webp" alt="Halaman Prediksi dengan peringatan hasil negatif"><br><sub><b>Hasil negatif.</b> Umur 18 tahun dan luas 0,006 ha menghasilkan -216,4, ditampilkan dengan peringatan.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/data.webp" alt="Halaman Data dengan diagram sebar dan tabel"><br><sub><b>Data.</b> Diagram sebar, angka ringkas, dan semua baris data.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/model.webp" alt="Halaman Model dengan perbandingan tiga cara menebak"><br><sub><b>Model.</b> Versi yang dipakai dan perbandingan dengan model pembanding.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/metodologi.webp" alt="Halaman Metodologi"><br><sub><b>Metodologi.</b> Cara menghitung, asal data, dan batas pemakaian.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/faq.webp" alt="Bagian tanya jawab di beranda"><br><sub><b>Tanya jawab.</b> Penjelasan di beranda dengan angka dari model aktif.</sub></td>
+  </tr>
+</table>
+
+### Di ponsel
+
+<p align="center">
+  <img src="docs/screenshots/mobile-beranda.webp" alt="Beranda pada layar ponsel" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-prediksi.webp" alt="Halaman Prediksi pada layar ponsel" width="300">
+</p>
+
+### Area admin
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/admin-data.webp" alt="Halaman Data dengan panel kelola data admin"><br><sub><b>Kelola data.</b> Buat dataset dan atur baris data.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/admin-model.webp" alt="Halaman Model dengan tombol Latih model"><br><sub><b>Latih model.</b> Latih, periksa, lalu pakai satu versi.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/admin-riwayat.webp" alt="Halaman Riwayat perkiraan yang masih kosong"><br><sub><b>Riwayat.</b> Tempat perkiraan yang disimpan admin.</sub></td>
+  </tr>
+</table>
 
 ## Fitur
 
-- Beranda dengan bar prediksi, lalu halaman Prediksi untuk membandingkan sampai tiga skenario.
-- Halaman data: tabel baris data, statistik ringkas, diagram sebar, dan ekspor CSV.
-- Pengelolaan dataset oleh admin: buat dataset, tambah dan ubah observasi, impor CSV dengan pratinjau, arsip, dan riwayat perubahan.
-- Halaman model: pelatihan regresi linear berganda, evaluasi leave-one-out (LOOCV), perbandingan dengan dua model pembanding, diagnostik, dan versi model.
-- Halaman metodologi: penjelasan sumber data dan cara hitung.
-- Login admin. Tamu bisa melihat data demo, hasil modelnya, dan menghitung perkiraan.
-- Riwayat prediksi yang disimpan admin.
+**Untuk pengunjung**
+
+- Menghitung perkiraan langsung dari beranda, atau membandingkan sampai tiga skenario di halaman Prediksi.
+- Peringatan untuk masukan di luar rentang data latih dan untuk hasil negatif.
+- Melihat data contoh, diagram sebar, statistik ringkas, dan mengekspornya ke CSV.
+- Melihat koefisien, hasil evaluasi, diagnostik, dan versi model.
+
+**Untuk admin**
+
+- Membuat dataset pribadi, menambah atau mengubah observasi, dan mengarsipkannya.
+- Mengimpor CSV dengan pratinjau dan validasi.
+- Mengecualikan atau memulihkan baris data contoh dengan alasan tertulis. Nilai aslinya tidak bisa diubah.
+- Melatih model, mengaktifkan versi, dan melihat tanda jika model tertinggal dari perubahan data.
+- Menyimpan perkiraan ke riwayat yang angkanya tidak berubah.
+
+## Cara kerja model
+
+Model memakai _Ordinary Least Squares_ (OLS) dengan intersep:
+
+$$\hat{Y} = b_0 + b_1 \cdot \text{umur} + b_2 \cdot \text{luas}$$
+
+Koefisien model yang aktif, dengan umur dalam tahun, luas dalam hektare, dan hasil dalam kg/tahun:
+
+| Koefisien       |        Nilai |
+| --------------- | -----------: |
+| b0 (intersep)   |    -778,2766 |
+| b1 (umur pohon) |     -18,0029 |
+| b2 (luas lahan) | 147.654,6455 |
+
+Contoh: umur 20 tahun dan luas 0,03 ha menghasilkan sekitar **3.291,3 kg/tahun**.
+
+### Evaluasi
+
+Pengujian memakai _leave-one-out cross-validation_ (LOOCV): satu observasi disisihkan, model dilatih dengan 25 sisanya, lalu observasi itu ditebak. Proses ini diulang 26 kali.
+
+| Model                       | MAE (kg/tahun) | RMSE (kg/tahun) | R² LOOCV |
+| --------------------------- | -------------: | --------------: | -------: |
+| Umur + luas (dipakai)       |          877,3 |         1.269,6 |    0,878 |
+| Luas saja                   |          855,9 |         1.245,5 |    0,883 |
+| Rata-rata (tanpa prediktor) |        2.033,8 |         3.780,7 |   -0,082 |
+
+- **MAE** adalah rata-rata selisih antara tebakan dan data. **RMSE** memberi bobot lebih besar pada selisih yang besar. Keduanya makin kecil makin baik.
+- **R²** menunjukkan seberapa jauh model mengurangi kesalahan kuadrat dibanding menebak dengan rata-rata. Nilai 1 berarti semua tebakan tepat, sedangkan nilai 0 atau negatif berarti tidak lebih baik dari rata-rata. R² 0,878 **bukan** berarti akurasinya 87,8%.
+
+> **Catatan:** pada data ini, model yang hanya memakai luas lahan sedikit lebih baik daripada model umur + luas. Menambahkan umur pohon tidak memperbaiki tebakan. Model umur + luas tetap dipakai karena kedua variabel itu adalah pokok tugas proyek ini.
+
+## Data
+
+- **Sumber:** Alghifari (2026), Lampiran 2, [repository Universitas Muhammadiyah Aceh](https://repository.unmuha.ac.id/id/eprint/3340/).
+- **Isi:** 26 observasi petani kelapa di Aceh Barat Daya: umur pohon, luas lahan, dan produksi setahun.
+- **Status:** **provisional**. Skala satuan luas lahan dan definisi produksi belum bisa dipastikan.
+
+Proses pembersihannya:
+
+1. Data diambil dari lampiran skripsi, dengan nama petani diganti kode.
+2. Umur, luas, dan produksi dibaca sebagai angka. Nilainya tidak diubah.
+3. Data kosong, ID ganda, dan nilai nol atau negatif diperiksa, dan tidak ditemukan.
+4. Nilai ekstrem (IQR dan Cook's distance) hanya ditandai, tidak dihapus.
+
+Catatan lengkapnya ada di [`data/`](data/).
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    U([Pengunjung / Admin]) -->|HTTPS| P
+    subgraph V["Vercel: aplikasi Next.js"]
+        P["Proxy: sesi dan CSP"] --> W[Halaman React]
+        P --> A[API Routes]
+        W --> S["Layanan server<br>dataset, model OLS, prediksi"]
+        A --> S
+    end
+    subgraph SB[Supabase]
+        AU[Auth]
+        DB[(PostgreSQL<br>skema app)]
+    end
+    P -.sesi login.-> AU
+    S -->|role app_runtime| DB
+```
+
+Perhitungan regresi berjalan di server dengan TypeScript, tanpa layanan Python terpisah. Semua perubahan data dan model memerlukan hak admin yang diperiksa di server.
 
 ## Teknologi
 
-- Next.js 16, React 19, TypeScript
-- Tailwind CSS 4
-- Supabase (PostgreSQL dan Auth), postgres.js, Zod
-- Vitest dan Playwright
+| Bagian             | Pilihan                                  |
+| ------------------ | ---------------------------------------- |
+| Aplikasi           | Next.js 16, React 19, TypeScript         |
+| Tampilan           | Tailwind CSS 4, Lucide                   |
+| Database dan login | Supabase (PostgreSQL, Auth), postgres.js |
+| Validasi           | Zod                                      |
+| Pengujian          | Vitest, Playwright                       |
+| Hosting            | Vercel                                   |
 
-## Cara menjalankan
+## Struktur folder
 
-Yang dibutuhkan:
+```text
+src/app/          halaman dan API routes
+src/components/   komponen antarmuka
+src/server/       autentikasi, dataset, model, prediksi
+src/lib/          fungsi bersama
+db/migrations/    skema database
+data/             data contoh, asal-usul, dan pembanding
+scripts/          migrasi, seed, latih model, pemeriksaan
+tests/            unit, integrasi, dan end-to-end
+docs/screenshots/ gambar untuk README
+```
 
-- Node.js 22.12 atau lebih baru dan npm
-- Satu project Supabase untuk development, dengan pendaftaran publik dimatikan dan satu pengguna admin
+## Menjalankan di komputer sendiri
 
-Pasang dependensi dan siapkan environment:
+Yang dibutuhkan: Node.js 22.12 atau lebih baru, npm, dan satu project Supabase dengan pendaftaran publik dimatikan serta satu pengguna admin.
 
 ```bash
 npm install
-cp .env.example .env.local
-```
-
-Isi `.env.local` sesuai komentar di dalamnya. Berkas ini tidak ikut di-commit.
-
-Siapkan database:
-
-```bash
+cp .env.example .env.local   # isi sesuai komentar di dalamnya
 npm run db:migrate
-npm run db:role      # sekali saja, mengisi password role app_runtime di .env.local
+npm run db:role              # sekali saja, untuk password role app_runtime
 npm run db:seed
 ```
 
-Latih model data demo. Perintah ini membutuhkan server lokal di port 3100:
+Latih model data contoh. Perintah ini memerlukan server di port 3100:
 
 ```bash
 npm run build
@@ -53,7 +191,7 @@ npm run start -- -p 3100
 npm run db:train-demo
 ```
 
-Jalankan mode development:
+Setelah itu hentikan server tersebut, lalu jalankan mode development:
 
 ```bash
 npm run dev
@@ -62,82 +200,30 @@ npm run dev
 ## Pengujian
 
 ```bash
-npm run verify             # lint, typecheck, unit test, dan pemeriksaan data
+npm run verify             # lint, typecheck, unit test, pemeriksaan data
 npm run build
-npm run test:integration   # butuh database development dan server di port 3100
-npm run test:e2e           # Playwright, jalankan setelah build
+npm run test:integration   # perlu server di port 3100
+npm run test:e2e           # Playwright, setelah build
 npm run bundle:check       # memastikan tidak ada secret di bundle browser
 ```
 
-Tes integrasi dan Playwright memakai database development, akun admin (`TEST_ADMIN_*`), dan akun biasa (`TEST_USER_*`). Data uji berawalan `test-` dan dihapus setelah tes. Jangan jalankan tes terhadap database production.
+> **Perhatian:** tes integrasi dan end-to-end menulis data uji berawalan `test-` ke database di `.env.local`. Jangan arahkan ke database yang dipakai situs publik.
 
-## Deploy (Vercel dan Supabase production)
+## Keterbatasan
 
-Data demo masih provisional. Pastikan izin publikasinya sudah ada sebelum situs dibuka untuk umum.
+- Hanya untuk belajar dan demonstrasi, bukan dasar keputusan panen atau usaha.
+- Datanya sedikit, dari satu daerah, dan belum diuji pada kebun atau daerah lain.
+- Varietas, perawatan, pupuk, dan curah hujan tidak ikut dihitung.
+- Koefisien umur yang negatif hanyalah pola pada data ini, bukan bukti sebab-akibat.
+- Garis lurus bisa menghasilkan angka negatif untuk kebun yang sangat kecil.
+- Impor CSV memerlukan nama kolom sesuai templat.
 
-1. **Supabase.** Buat project baru, terpisah dari development, di region Southeast Asia (`ap-southeast-1`). Di pengaturan Authentication, matikan pendaftaran pengguna baru, lalu tambahkan satu pengguna admin dengan kata sandi kuat. Jangan menambahkan skema `app` ke daftar skema Data API.
-2. **Berkas environment lokal.** Buat `.env.prod` (diabaikan Git) berisi `DATABASE_URL` (transaction pooler, port 6543) dan `MIGRATION_DATABASE_URL` (session pooler, port 5432) dari dashboard. Jangan menamainya `.env.production`, karena Next.js akan memuatnya saat build lokal.
-3. **Database.** Jalankan berurutan:
+## Kredit
 
-   ```bash
-   npx tsx --env-file=.env.prod scripts/migrate.ts
-   npx tsx --env-file=.env.prod scripts/provision-runtime-role.ts --write=.env.prod
-   npx tsx --env-file=.env.prod scripts/seed.ts
-   ```
+- Data: Alghifari (2026), [repository Universitas Muhammadiyah Aceh](https://repository.unmuha.ac.id/id/eprint/3340/).
+- Foto kelapa: [Pexels](https://www.pexels.com/).
 
-4. **Vercel.** Impor repository, set Function Region ke Singapore (`sin1`), dan isi environment variable di bawah. Lalu deploy.
+## Penulis
 
-   | Variabel                               | Isi                                                           |
-   | -------------------------------------- | ------------------------------------------------------------- |
-   | `NEXT_PUBLIC_SUPABASE_URL`             | URL project production                                        |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key project production                            |
-   | `DATABASE_URL`                         | nilai dari `.env.prod` setelah langkah 3 (role `app_runtime`) |
-   | `ADMIN_USER_IDS`                       | UUID pengguna admin                                           |
-
-   `MIGRATION_DATABASE_URL` dan `TEST_*` tidak dipasang di Vercel.
-
-5. **Model.** Masuk sebagai admin di situs production, buka halaman Model, tekan **Latih model**, periksa hasilnya, lalu **Pakai versi ini**.
-6. **Periksa.** Umur 20 tahun dan luas 0,03 ha harus menghasilkan sekitar 3.291,3 kg/tahun.
-
-Migrasi selalu dijalankan sebelum deploy kode yang membutuhkannya.
-
-## Pembatasan permintaan
-
-Batas dihitung per alamat IP (disimpan sebagai hash) di tabel `app.rate_limits`.
-
-| Kelompok                       | Batas           |
-| ------------------------------ | --------------- |
-| Prediksi (`POST /api/predict`) | 30 per menit    |
-| Login gagal                    | 10 per 15 menit |
-| Baca API                       | 240 per menit   |
-| Ekspor CSV                     | 20 per menit    |
-| Latih model                    | 20 per menit    |
-
-Orang yang berbagi satu jaringan (misalnya Wi-Fi kampus) juga berbagi batas. Halaman yang dirender server tidak dibatasi. Di luar Vercel, header alamat IP bisa dipalsukan oleh klien.
-
-## Troubleshooting
-
-| Gejala                                                           | Penyebab dan tindakan                                                                                                                      |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| "Database sedang tidak terjangkau" atau "Data tidak bisa dimuat" | Project Supabase paket Free mungkin ter-pause: buka dashboard lalu pulihkan. Kalau tidak, periksa `DATABASE_URL` (host pooler, port 6543). |
-| Semua API membalas 500 setelah update                            | Ada migrasi yang belum dijalankan, misalnya `0005_rate_limits.sql`.                                                                        |
-| Login: "Akun ini tidak memiliki akses admin"                     | UUID pengguna belum ada di `ADMIN_USER_IDS`. Setelah diubah, deploy ulang.                                                                 |
-| Login: "Terlalu banyak permintaan"                               | Tunggu 15 menit, atau pakai jaringan lain.                                                                                                 |
-| "Permintaan ditolak: asal permintaan tidak valid"                | Situs dibuka lewat alamat yang berbeda dari host server, misalnya di belakang proxy. Set `NEXT_PUBLIC_SITE_URL` ke alamat publik.          |
-| Console: pelanggaran Content Security Policy                     | Aset dari domain lain tidak diizinkan. Aturannya ada di `src/server/http/csp.ts`.                                                          |
-| `db:migrate`: "already applied with a different checksum"        | Berkas migrasi lama diubah. Kembalikan, lalu buat berkas migrasi baru.                                                                     |
-| `npm run test:integration`: "No server at http://localhost:3100" | Jalankan `npm run build` lalu `npm run start -- -p 3100` di terminal lain.                                                                 |
-
-## Sumber data
-
-Data demo berisi 26 observasi petani di Aceh dengan identitas disamarkan, diambil dari skripsi Alghifari (2026), Lampiran 2, di [repository Universitas Muhammadiyah Aceh](https://repository.unmuha.ac.id/id/eprint/3340/).
-
-Data ini berstatus **provisional**. Skala satuan luas lahan dan definisi produksi belum bisa dipastikan, sehingga hasilnya hanya untuk demonstrasi dan tidak bisa dijadikan acuan agronomi. Rincian pembersihan data ada di folder `data/`.
-
-## Kredit foto
-
-Foto: [Pexels](https://www.pexels.com/).
-
-## Pemilik
-
-Mohammad Haykhal Nasution (NIM 230170166)
+**Mohammad Haykhal Nasution**
+NIM 230170166 · Rekayasa Perangkat Lunak
