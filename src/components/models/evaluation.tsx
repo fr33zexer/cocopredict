@@ -25,6 +25,7 @@ export function AccuracySummary({ result, unit }: { result: Evaluation; unit: st
             <tr key={label} className={i === 0 ? "bg-forest text-ivory" : undefined}>
               <th scope="row" className="px-4 py-3 text-left font-semibold">
                 {label}{i === 0 && <span className="block text-xs font-normal">model aplikasi ini</span>}
+                {label === "Luas saja" && <span className="block text-xs font-normal text-muted">regresi linear sederhana</span>}
               </th>
               <td className="px-4 py-3 text-right font-display text-3xl">{num(metric.mae, 0)}</td>
             </tr>

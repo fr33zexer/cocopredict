@@ -56,11 +56,16 @@ export default async function MethodologyPage() {
         <section>
           <h2 className={h2}>Modelnya</h2>
           <p className={p}>
-            Namanya regresi linear berganda. Model memberi bobot pada umur pohon dan pada luas lahan, lalu menjumlahkannya
+            Namanya regresi linear. Model memberi bobot pada umur pohon dan pada luas lahan, lalu menjumlahkannya
             dengan satu angka dasar. Bobot itu dihitung dari data, bukan ditulis tangan.
           </p>
           <p className="mt-4 border-y border-forest/15 py-4 font-display text-2xl text-forest sm:text-3xl">
             hasil = angka dasar + bobot umur × umur + bobot luas × luas
+          </p>
+          <p className={p}>
+            Model utamanya adalah regresi linear dengan dua variabel bebas, Ŷ = b0 + b1·umur + b2·luas, yang diestimasi dengan
+            ordinary least squares (OLS). Sebagai pembanding, dipakai model &ldquo;luas saja&rdquo;, yaitu regresi linear sederhana
+            dengan satu variabel.
           </p>
           <p className={p}>
             Untuk mengujinya, satu catatan disisihkan, model dilatih dengan sisanya, lalu ditebak hasil catatan yang disisihkan.

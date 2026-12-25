@@ -21,7 +21,7 @@
 
 ## Tentang
 
-Hasil kebun kelapa sulit ditebak hanya dengan kira-kira. CocoPredict mencari pola dari catatan petani dengan **regresi linear berganda**, lalu memakainya untuk memperkirakan produksi setahun dari umur pohon dan luas lahan.
+Hasil kebun kelapa sulit ditebak hanya dengan kira-kira. CocoPredict mencari pola dari catatan petani dengan **regresi linear**, lalu memakainya untuk memperkirakan produksi setahun dari umur pohon dan luas lahan.
 
 Tujuannya memperlihatkan alur lengkap sebuah model, dari data mentah sampai prediksi, dengan setiap angka yang bisa ditelusuri. Ini mini project mata kuliah Rekayasa Perangkat Lunak, bukan layanan penyuluhan pertanian.
 
@@ -79,9 +79,11 @@ Tujuannya memperlihatkan alur lengkap sebuah model, dari data mentah sampai pred
 
 ## Cara kerja model
 
-Model memakai _Ordinary Least Squares_ (OLS) dengan intersep:
+Model utama adalah regresi linear (_Linear Regression_) dengan dua variabel bebas, diestimasi dengan _Ordinary Least Squares_ (OLS) beserta intersep:
 
 $$\hat{Y} = b_0 + b_1 \cdot \text{umur} + b_2 \cdot \text{luas}$$
+
+Model "luas saja" adalah regresi linear sederhana (satu variabel) yang dipakai sebagai pembanding.
 
 Koefisien model yang aktif, dengan umur dalam tahun, luas dalam hektare, dan hasil dalam kg/tahun:
 
