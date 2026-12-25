@@ -4,13 +4,13 @@ Aplikasi web untuk memperkirakan produksi kelapa (_Cocos nucifera_) dari umur po
 
 ## Fitur
 
-- Halaman data: tabel observasi, statistik ringkas, diagram sebar, dan ekspor CSV.
+- Beranda dengan bar prediksi, lalu halaman Prediksi untuk membandingkan sampai tiga skenario.
+- Halaman data: tabel baris data, statistik ringkas, diagram sebar, dan ekspor CSV.
 - Pengelolaan dataset oleh admin: buat dataset, tambah dan ubah observasi, impor CSV dengan pratinjau, arsip, dan riwayat perubahan.
 - Halaman model: pelatihan regresi linear berganda, evaluasi leave-one-out (LOOCV), perbandingan dengan dua model pembanding, diagnostik, dan versi model.
 - Halaman metodologi: penjelasan sumber data dan cara hitung.
-- Login admin. Tamu hanya bisa melihat data demo dan hasil modelnya.
-
-Halaman prediksi dan riwayat prediksi masih dalam pengembangan.
+- Login admin. Tamu bisa melihat data demo, hasil modelnya, dan menghitung perkiraan.
+- Riwayat prediksi yang disimpan admin.
 
 ## Teknologi
 

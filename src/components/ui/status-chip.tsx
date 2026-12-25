@@ -4,13 +4,13 @@ import { cn } from "@/lib/cn";
 export type ChipTone = "provisional" | "stale" | "extrapolation" | "negative" | "active" | "neutral" | "error";
 
 const TONES: Record<ChipTone, { label: string; className: string; Icon: LucideIcon }> = {
-  provisional: { label: "Data provisional", className: "bg-ochre-wash text-ochre-ink", Icon: TriangleAlert },
-  stale: { label: "Model belum memakai revisi terbaru", className: "bg-ochre-wash text-ochre-ink", Icon: TriangleAlert },
-  extrapolation: { label: "Di luar rentang data latih", className: "bg-ochre-wash text-ochre-ink", Icon: TriangleAlert },
-  negative: { label: "Estimasi negatif", className: "bg-clay-wash text-clay", Icon: CircleAlert },
-  active: { label: "Model aktif", className: "bg-forest text-ivory", Icon: CircleCheck },
-  neutral: { label: "Info", className: "bg-white text-muted ring-1 ring-sage", Icon: Info },
-  error: { label: "Galat", className: "bg-clay-wash text-clay", Icon: CircleAlert },
+  provisional: { label: "Data provisional", className: "border border-ochre-ink/35 bg-ochre-wash text-ochre-ink", Icon: TriangleAlert },
+  stale: { label: "Dibuat dari data lama", className: "border border-ochre-ink/35 bg-ochre-wash text-ochre-ink", Icon: TriangleAlert },
+  extrapolation: { label: "Di luar rentang data latih", className: "border border-ochre-ink/35 bg-ochre-wash text-ochre-ink", Icon: TriangleAlert },
+  negative: { label: "Hasil negatif", className: "border border-clay/45 bg-paper text-clay", Icon: CircleAlert },
+  active: { label: "Dipakai", className: "bg-forest text-ivory", Icon: CircleCheck },
+  neutral: { label: "Info", className: "border border-forest/25 bg-paper text-charcoal", Icon: Info },
+  error: { label: "Galat", className: "border border-clay/45 bg-clay-wash text-clay", Icon: CircleAlert },
 };
 
 /**
@@ -30,11 +30,7 @@ export function StatusChip({
   return (
     <span
       data-tone={tone}
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-none",
-        toneClass,
-        className,
-      )}
+      className={cn("inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold leading-tight", toneClass, className)}
     >
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {label ?? defaultLabel}

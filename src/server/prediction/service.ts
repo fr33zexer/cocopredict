@@ -127,7 +127,7 @@ export async function predict(viewer: Viewer, input: unknown): Promise<Predictio
   if (!dataset) throw notFound();
   const run = await activeRun(dataset.id);
   if (!run) {
-    throw new HttpError(422, "NO_ACTIVE_MODEL", "Dataset ini belum punya model aktif.");
+    throw new HttpError(422, "NO_ACTIVE_MODEL", "Belum ada model yang dipakai untuk data ini.");
   }
   return calculate({ ...dataset, revision: run.currentRevision }, run, data.scenarios, data.confirmExtrapolation);
 }

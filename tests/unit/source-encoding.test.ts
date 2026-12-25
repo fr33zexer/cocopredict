@@ -3,12 +3,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const SKIP = new Set(["node_modules", ".next", ".git", "_local", "data", "test-results", "playwright-report"]);
+const SKIP = new Set(["node_modules", ".next", ".git", "_local", "test-results", "playwright-report"]);
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
-    if (SKIP.has(name)) return [];
     const p = path.join(dir, name);
+    // Only the top-level data folder holds source files; src/**/data is application code.
+    if (SKIP.has(name) || p === path.join(root, "data")) return [];
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 }

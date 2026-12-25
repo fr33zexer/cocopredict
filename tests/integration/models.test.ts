@@ -150,3 +150,34 @@ it("a persisted failed run cannot displace the previous pointer", async () => {
   expect(stored.runs.find(r => r.active)?.id).toBe(good.id);
   expect(stored.dataset.stale).toBe(true);
 });
+
+it("asks for confirmation before training data that already has a model", async () => {
+  const fresh = await createPrivateDataset({ slug: testSlug("guard"), name: "Test guard", productionUnit: unit });
+  await commitImport(fresh.id, new TextEncoder().encode(modelCsv), asRevision(1));
+  const train = (body: object) => fetch(origin + api(fresh.id), {
+    method: "POST", headers: { origin, "content-type": "application/json", cookie: cookieHeader(admin) },
+    body: JSON.stringify(body),
+  });
+  const count = async () => (await studio(await getViewer(), fresh.id)).runs.length;
+
+  const first = await train(asRevision(2));
+  expect(first.status).toBe(201);
+  const { run } = await first.json();
+
+  const again = await train(asRevision(2));
+  expect(again.status).toBe(409);
+  expect((await again.json()).error).toMatchObject({
+    code: "MODEL_EXISTS", message: "Model untuk data ini sudah ada (v1).", details: { runId: run.id, version: 1 },
+  });
+  expect(await count()).toBe(1);
+
+  expect((await train({ ...asRevision(2), confirmRetrain: true })).status).toBe(201);
+  expect(await count()).toBe(2);
+
+  // A new revision is new data, so no confirmation is needed. A stale revision is still refused.
+  const [obs] = await owner`select id from app.observations where dataset_id = ${fresh.id} limit 1`;
+  await excludeObservation(fresh.id, obs!.id, { ...asRevision(2), reason: "test-guard" });
+  expect((await train(asRevision(2))).status).toBe(409);
+  expect(await count()).toBe(2);
+  expect((await train(asRevision(3))).status).toBe(201);
+});

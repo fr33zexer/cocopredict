@@ -1,31 +1,32 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const body = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const display = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "CocoPredict",
+    default: "CocoPredict · Perkiraan hasil kelapa",
     template: "%s · CocoPredict",
   },
   description:
-    "Prediksi produksi kelapa dari umur pohon dan luas lahan dengan regresi linear berganda (OLS). Proyek RPL, data provisional.",
+    "Perkiraan hasil kelapa dari umur pohon dan luas lahan dengan regresi linear berganda. Proyek RPL, data provisional.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="id" className={`${body.variable} ${display.variable}`} data-scroll-behavior="smooth">
       <body className="antialiased">{children}</body>
     </html>
   );

@@ -33,7 +33,6 @@ export function jsonInit(method: string, body: unknown): RequestInit {
 }
 
 export function describeFailure(r: Extract<ApiResult<unknown>, { ok: false }>): string {
-  if (r.status === 409) return `${r.message} Muat ulang halaman untuk melihat data terbaru.`;
   if (r.issues?.length) return `${r.message} ${r.issues.map((i) => `${i.path}: ${i.message}`).join("; ")}`;
   return r.message;
 }

@@ -24,7 +24,7 @@ function decimalsFor(step: number): number {
 
 const W = 520;
 const H = 340;
-const M = { top: 16, right: 20, bottom: 52, left: 70 };
+const M = { top: 16, right: 24, bottom: 56, left: 78 };
 
 /**
  * Server-rendered SVG scatter plot. Flagged points (outside the IQR fence on any variable) are
@@ -54,14 +54,14 @@ export function ScatterPlot({
   const flagged = points.filter((p) => p.flagged);
 
   return (
-    <figure className="rounded-lg border border-sage bg-white p-3">
+    <figure className="min-w-0 border border-forest/20 bg-paper p-3">
       <figcaption className="px-1 pb-2 text-sm font-semibold text-forest">{title}</figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`${title}. ${points.length} titik data, ${flagged.length} ditandai di luar pagar IQR.`}
+        aria-label={`${title}. ${points.length} titik data, ${flagged.length} ditandai sebagai nilai ekstrem.`}
         aria-describedby={describedBy}
-        className="h-auto w-full"
+        className="h-auto w-full max-sm:[&_text]:text-[16px]"
       >
         {yTicks.map((t) => (
           <g key={`y${t}`}>
@@ -84,7 +84,7 @@ export function ScatterPlot({
         <text x={(M.left + W - M.right) / 2} y={H - 8} textAnchor="middle" fontSize={12} fill="#252b28">
           {xLabel}
         </text>
-        <text transform={`translate(14 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize={12} fill="#252b28">
+        <text transform={`translate(13 ${(M.top + H - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" fontSize={12} fill="#252b28">
           {yLabel}
         </text>
         {points.map((p) =>
@@ -96,13 +96,13 @@ export function ScatterPlot({
                 stroke="#7a4f1b"
                 strokeWidth={2}
               >
-                <title>{`${p.code}: ${formatNumber(p.x, 6)}, ${formatNumber(p.y, 2)} (di luar pagar IQR)`}</title>
+                <title>{`${p.code}: ${formatNumber(p.x, 6)}, ${formatNumber(p.y, 2)} (nilai ekstrem)`}</title>
               </path>
               {/* near the right edge the label goes to the left of the marker so it is not clipped */}
               <text
-                x={sx(p.x) > W - M.right - 60 ? sx(p.x) - 9 : sx(p.x) + 9}
+                x={sx(p.x) > W - M.right - 90 ? sx(p.x) - 9 : sx(p.x) + 9}
                 y={sy(p.y) + 4}
-                textAnchor={sx(p.x) > W - M.right - 60 ? "end" : "start"}
+                textAnchor={sx(p.x) > W - M.right - 90 ? "end" : "start"}
                 fontSize={10}
                 fill="#7a4f1b"
               >
@@ -121,13 +121,13 @@ export function ScatterPlot({
           <svg width="12" height="12" aria-hidden="true">
             <circle cx="6" cy="6" r="4" fill="#173d32" />
           </svg>
-          titik data
+          satu kebun
         </span>
         <span className="inline-flex items-center gap-1.5">
           <svg width="14" height="14" aria-hidden="true">
             <path d="M7 1 L13 7 L7 13 L1 7 Z" fill="#fff" stroke="#7a4f1b" strokeWidth="2" />
           </svg>
-          di luar pagar IQR (hanya ditandai, tidak dibuang)
+          nilai ekstrem (tetap dipakai)
         </span>
       </p>
     </figure>

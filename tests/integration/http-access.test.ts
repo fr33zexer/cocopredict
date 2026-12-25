@@ -154,9 +154,9 @@ describe("private dataset is not disclosed to guests by direct request", () => {
 
 describe("pages and headers", () => {
   it("admin-only page redirects a guest to /login", async () => {
-    const res = await fetch(`${BASE}/app/history`, { redirect: "manual" });
+    const res = await fetch(`${BASE}/riwayat`, { redirect: "manual" });
     expect([307, 308]).toContain(res.status);
-    expect(res.headers.get("location")).toContain("/login");
+    expect(res.headers.get("location")).toContain("/masuk");
   });
 
   it("security headers are present and X-Powered-By is absent", async () => {
@@ -168,10 +168,26 @@ describe("pages and headers", () => {
   });
 
   it("public pages open for a guest", async () => {
-    for (const p of ["/", "/app", "/app/predict", "/app/models", "/app/data", "/app/methodology", "/login"]) {
+    for (const p of ["/", "/prediksi", "/model", "/data", "/metodologi", "/masuk"]) {
       const res = await fetch(`${BASE}${p}`);
       expect(res.status, p).toBe(200);
     }
+  });
+
+  it.each([
+    ["/app", "/"],
+    ["/app/predict", "/prediksi"],
+    ["/app/data", "/data"],
+    ["/app/models", "/model"],
+    ["/app/methodology", "/metodologi"],
+    ["/app/history", "/riwayat"],
+    ["/login", "/masuk"],
+    ["/app/data?dataset=aceh-demo&status=excluded", "/data?dataset=aceh-demo&status=excluded"],
+  ])("old address %s redirects permanently to %s", async (from, to) => {
+    const res = await fetch(`${BASE}${from}`, { redirect: "manual" });
+    expect(res.status).toBe(308);
+    const location = new URL(res.headers.get("location")!, BASE);
+    expect(location.pathname + location.search).toBe(to);
   });
 
   it("there is no sign-up route", async () => {

@@ -14,16 +14,13 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-dashed border-sage bg-white/60 p-6">
-      <h2 className="font-display text-xl text-forest">{title}</h2>
+    <section className="border border-dashed border-sage bg-paper/60 p-6 sm:p-8">
+      <h2 className="font-display text-2xl text-forest">{title}</h2>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-charcoal">{body}</p>
       {children}
       {action && (
-        <Link
-          href={action.href}
-          className="mt-4 inline-block text-sm font-semibold text-forest underline underline-offset-4"
-        >
-          {action.label}
+        <Link href={action.href} className="link-line mt-3 text-forest">
+          {action.label} <span aria-hidden="true">→</span>
         </Link>
       )}
     </section>

@@ -82,7 +82,7 @@ export async function previewImport(datasetId: string, bytes: Uint8Array): Promi
     select id, mode, revision, production_unit, area_unit, period_key, archived_at
     from app.datasets where id = ${datasetId}::uuid`;
   if (!d) throw notFound();
-  if (d.archived_at) throw new HttpError(409, "DATASET_ARCHIVED", "Dataset sudah diarsipkan dan tidak dapat diubah.");
+  if (d.archived_at) throw new HttpError(409, "DATASET_ARCHIVED", "Dataset sudah diarsipkan dan tidak bisa diubah.");
   requireUserDataset({ ...d, archived_at: null });
   const existing = await loadExisting(sql, d.id);
   const report = validateImport({

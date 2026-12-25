@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { callApi, describeFailure, jsonInit } from "./api";
 
-const box = "rounded-lg border border-sage bg-white p-4";
+const box = "border border-forest/20 bg-paper p-4";
 
 function Feedback({ error, ok }: { error: string | null; ok?: string | null }) {
   if (error) {
@@ -50,18 +50,18 @@ export function CreateDatasetForm() {
     );
     setBusy(false);
     if (!r.ok) return setError(describeFailure(r));
-    router.push(`/app/data?dataset=${encodeURIComponent(r.data.dataset.slug)}`);
+    router.push(`/data?dataset=${encodeURIComponent(r.data.dataset.slug)}`);
     router.refresh();
   }
 
   return (
     <details className={box}>
-      <summary className="cursor-pointer font-display text-lg text-forest">Buat dataset pribadi baru</summary>
+      <summary className="cursor-pointer font-display text-2xl text-forest">Buat dataset pribadi baru</summary>
       <form onSubmit={onSubmit} className="mt-3 grid gap-3 sm:grid-cols-2">
         <TextField label="Nama" name="name" required maxLength={120} />
-        <TextField label="Slug" name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,62}" hint="Huruf kecil, angka, tanda hubung." />
+        <TextField label="Slug (alamat singkat)" name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,62}" hint="Huruf kecil, angka, tanda hubung." />
         <TextField label="Satuan produksi" name="productionUnit" required maxLength={60} hint="Contoh: kg/year. Satu dataset memakai satu satuan." />
-        <TextField label="Kunci periode" name="periodKey" maxLength={64} placeholder="annual-as-reported" hint="Semua observasi dataset ini memakai periode yang sama." />
+        <TextField label="Kunci periode" name="periodKey" maxLength={64} placeholder="annual-as-reported" hint="Semua baris di dataset ini memakai periode yang sama." />
         <TextField label="Deskripsi (opsional)" name="description" maxLength={1000} className="sm:col-span-2" />
         <div className="sm:col-span-2">
           <Button type="submit" disabled={busy}>
@@ -88,7 +88,7 @@ export function AddObservationForm({ datasetId, revision, periodKey }: { dataset
     setBusy(true);
     setError(null);
     setOk(null);
-    const r = await callApi<{ datasetRevision: number; warnings: string[] }>(
+    const r = await callApi<{ warnings: string[] }>(
       `/api/datasets/${datasetId}/observations`,
       jsonInit("POST", {
         expectedRevision: revision,
@@ -103,16 +103,16 @@ export function AddObservationForm({ datasetId, revision, periodKey }: { dataset
     setBusy(false);
     if (!r.ok) return setError(describeFailure(r));
     form.reset();
-    const w = r.data.warnings.map((x) => (x === "ZERO_PRODUCTION" ? "produksi bernilai 0" : `angka identik dengan ${x.split(":")[1]}`));
-    setOk(`Tersimpan. Revisi ${r.data.datasetRevision}.${w.length ? ` Peringatan: ${w.join("; ")}.` : ""}`);
+    const w = r.data.warnings.map((x) => (x === "ZERO_PRODUCTION" ? "produksi bernilai 0" : `angkanya sama dengan ${x.split(":")[1]}`));
+    setOk(`Tersimpan.${w.length ? ` Peringatan: ${w.join("; ")}.` : ""}`);
     router.refresh();
   }
 
   return (
     <details className={box}>
-      <summary className="cursor-pointer font-display text-lg text-forest">Tambah observasi manual</summary>
+      <summary className="cursor-pointer font-display text-2xl text-forest">Tambah baris data</summary>
       <form onSubmit={onSubmit} className="mt-3 grid gap-3 sm:grid-cols-3">
-        <TextField label="ID observasi" name="observationCode" required maxLength={64} hint={`Periode: ${periodKey}`} />
+        <TextField label="ID" name="observationCode" required maxLength={64} hint={`Periode: ${periodKey}`} />
         <TextField label="Umur pohon (tahun)" name="treeAgeYears" required inputMode="decimal" hint="Desimal memakai titik." />
         <TextField label="Luas lahan" name="areaHa" required inputMode="decimal" />
         <TextField label="Produksi" name="production" required inputMode="decimal" hint="0 diperbolehkan dan diberi peringatan." />
@@ -120,7 +120,7 @@ export function AddObservationForm({ datasetId, revision, periodKey }: { dataset
         <TextField label="Catatan (opsional)" name="notes" maxLength={500} />
         <div className="sm:col-span-3">
           <Button type="submit" disabled={busy}>
-            {busy ? "Menyimpan..." : "Simpan observasi"}
+            {busy ? "Menyimpan..." : "Simpan baris"}
           </Button>
           <Feedback error={error} ok={ok} />
         </div>
@@ -164,7 +164,7 @@ export function DatasetActions({
     );
     setBusy(false);
     if (!r.ok) return setError(describeFailure(r));
-    setOk("Metadata tersimpan.");
+    setOk("Keterangan tersimpan.");
     router.refresh();
   }
 
@@ -179,7 +179,7 @@ export function DatasetActions({
 
   return (
     <details className={box}>
-      <summary className="cursor-pointer font-display text-lg text-forest">Metadata dan arsip dataset</summary>
+      <summary className="cursor-pointer font-display text-2xl text-forest">Ubah keterangan atau arsipkan</summary>
       <form onSubmit={onSave} className="mt-3 grid gap-3 sm:grid-cols-2">
         <TextField label="Nama" name="name" required maxLength={120} defaultValue={initial.name} />
         <TextField label="Deskripsi" name="description" maxLength={1000} defaultValue={initial.description ?? ""} />
@@ -188,12 +188,12 @@ export function DatasetActions({
         <TextField label="Catatan kualitas" name="qualityNotes" maxLength={1000} defaultValue={initial.qualityNotes ?? ""} className="sm:col-span-2" />
         <div className="sm:col-span-2">
           <Button type="submit" disabled={busy}>
-            Simpan metadata
+            Simpan keterangan
           </Button>
-          <p className="mt-2 text-xs text-muted">Satuan dan periode hanya dapat diubah selagi dataset belum berisi observasi.</p>
+          <p className="mt-2 text-xs text-muted">Satuan dan periode hanya bisa diubah selagi dataset belum berisi data.</p>
         </div>
       </form>
-      <div className="mt-4 border-t border-sage/50 pt-3">
+      <div className="mt-4 border-t border-forest/15 pt-3">
         <label htmlFor="archive-reason" className="block text-sm font-semibold text-forest">
           Arsipkan dataset (alasan wajib)
         </label>
@@ -203,13 +203,13 @@ export function DatasetActions({
             value={archiveReason}
             onChange={(e) => setArchiveReason(e.target.value)}
             maxLength={500}
-            className="min-w-[14rem] flex-1 rounded-md border border-sage bg-white px-3 py-2 text-sm"
+            className="min-h-11 min-w-0 flex-1 basis-56 border border-forest/30 bg-paper px-3 py-2 text-base"
           />
           <Button type="button" variant="secondary" disabled={busy || archiveReason.trim() === ""} onClick={onArchive}>
             Arsipkan
           </Button>
         </div>
-        <p className="mt-1 text-xs text-muted">Dataset dan jejaknya tetap tersimpan, tetapi tidak dapat diubah lagi.</p>
+        <p className="mt-1 text-xs text-muted">Dataset dan jejaknya tetap tersimpan, tetapi tidak bisa diubah lagi.</p>
       </div>
       <Feedback error={error} ok={ok} />
     </details>

@@ -34,6 +34,16 @@ const PAIRS: Array<[string, string, number]> = [
   ["ivory", "forest", 10.8],
   ["ochre-lite", "forest", 4.51],
   ["sage", "forest", 4.65],
+  // cards, forms and the prediction bar sit on "paper"
+  ["charcoal", "paper", 13.93],
+  ["forest", "paper", 11.58],
+  ["muted", "paper", 5.84],
+  ["clay", "paper", 6.68],
+  ["ochre-ink", "paper", 6.84],
+  // small print inside a negative or a stale result
+  ["muted", "clay-wash", 4.64],
+  ["charcoal", "clay-wash", 11.08],
+  ["charcoal", "ochre-wash", 11.41],
 ];
 
 describe("design tokens", () => {
@@ -41,6 +51,7 @@ describe("design tokens", () => {
     expect(token("forest")).toBe("#173d32");
     expect(token("ivory")).toBe("#f5f3eb");
     expect(token("ochre")).toBe("#b78043");
+    expect(token("paper")).toBe("#fcfbf6");
   });
 
   it.each(PAIRS)("%s on %s reaches WCAG AA for normal text (>= 4.5)", (fg, bg, claimed) => {

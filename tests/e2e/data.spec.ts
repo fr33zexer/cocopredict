@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { cleanupTestData, ownerSql, testSlug, type Sql } from "../integration/helpers/db";
+import { expectNoSidewaysScroll, signIn } from "./helpers";
 
 const email = process.env.TEST_ADMIN_EMAIL;
 const password = process.env.TEST_ADMIN_PASSWORD;
@@ -16,47 +17,57 @@ test.afterAll(async () => {
   await owner.end({ timeout: 5 });
 });
 
-// One flow: a guest reads /app/data, then the admin creates a private dataset, previews a bad file,
+// One flow: a guest reads /data, then the admin creates a private dataset, previews a bad file,
 // previews and commits a good one (real DEV Supabase, real build).
-test("guest opens /app/data, then admin previews and commits a CSV import", async ({ page, request }) => {
+test("guest opens /data, then admin previews and commits a CSV import", async ({ page, request }) => {
   test.skip(!email || !password, "TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD are not set in .env.local");
   owner = await ownerSql();
   await cleanupTestData(owner);
 
   // --- guest -------------------------------------------------------------------------------
-  await page.goto("/app/data");
-  await expect(page.getByRole("heading", { level: 1, name: "Data" })).toBeVisible();
+  await page.goto("/data");
+  await expect(page.getByRole("heading", { level: 1, name: "Catatan kebun." })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /Aceh Barat Daya/ })).toBeVisible();
   await expect(page.getByText("Data provisional").first()).toBeVisible();
+  await expect(page.getByText("Data provisional")).toHaveCount(1); // stated once per page
   await expect(page.getByTestId("implied-yield-range")).toContainText(/17 sampai 154 ton\/ha\/tahun/);
+  await expect(page.getByRole("heading", { name: "Angka ringkas" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Umur pohon dan hasil/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Luas lahan dan hasil/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Statistik deskriptif" })).toBeHidden(); // technical, closed by default
+  await page.locator("summary", { hasText: "Detail teknis" }).click();
   await expect(page.getByRole("heading", { name: "Statistik deskriptif" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Umur pohon dan produksi/ })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Luas lahan dan produksi/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /ACEH-001/ })).toBeVisible();
-  await expect(page.getByText("26 observasi cocok dengan filter.")).toBeVisible();
+  await expect(page.getByText("26 baris data cocok.")).toBeVisible();
+  // phone width: the page itself never scrolls sideways and an ID stays on one line
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectNoSidewaysScroll(page);
+  const oneLine = await page.getByRole("rowheader", { name: "ACEH-001" }).evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  });
+  expect(oneLine).toBe(1);
+  await page.setViewportSize({ width: 1280, height: 720 });
   // no admin controls for a guest
   await expect(page.getByRole("heading", { name: /Kelola data/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^(Eksklusi|Pulihkan)/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Kecualikan|Pulihkan)/ })).toHaveCount(0);
   // a filter works without JavaScript state: status = excluded shows the empty message
-  await page.goto("/app/data?status=excluded");
-  await expect(page.getByText("Tidak ada observasi yang cocok dengan filter ini.")).toBeVisible();
+  await page.goto("/data?status=excluded");
+  await expect(page.getByText("Tidak ada baris data yang cocok dengan pilihan ini.")).toBeVisible();
 
   // --- admin -------------------------------------------------------------------------------
-  await page.goto("/login?next=%2Fapp%2Fdata");
-  await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Kata sandi").fill(password!);
-  await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page).toHaveURL(/\/app\/data$/);
+  await signIn(page, "/data");
   await expect(page.getByRole("heading", { name: /Kelola data \(admin\)/ })).toBeVisible();
   // the demo dataset only offers exclusion and restore
-  await expect(page.getByRole("button", { name: "Eksklusi ACEH-001" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kecualikan ACEH-001" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Edit ACEH/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Arsipkan ACEH/ })).toHaveCount(0);
 
   const slug = testSlug("e2e");
   await page.getByText("Buat dataset pribadi baru").click();
-  await page.getByLabel("Nama").fill("Test e2e impor");
-  await page.getByLabel("Slug").fill(slug);
+  await page.getByLabel("Nama", { exact: true }).fill("Test e2e impor");
+  await page.getByLabel("Slug (alamat singkat)").fill(slug);
   await page.getByLabel("Satuan produksi").fill("kg/year as reported");
   await page.getByRole("button", { name: "Buat dataset privat" }).click();
   await expect(page).toHaveURL(new RegExp(`dataset=${slug}`));
@@ -82,12 +93,13 @@ test("guest opens /app/data, then admin previews and commits a CSV import", asyn
   await expect(report).toContainText("3 baris, 3 valid, 0 tidak valid, 1 dengan peringatan");
   await expect(page.getByText("Dataset ini masih kosong.")).toBeVisible(); // preview still wrote nothing
   await page.getByRole("button", { name: "Simpan impor" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Tersimpan: 3 observasi" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Tersimpan: 3 baris data" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Revisi dataset sekarang 2" })).toBeVisible();
 
   await expect(page.getByRole("row", { name: /E-3/ })).toBeVisible();
-  await expect(page.getByText("3 observasi cocok dengan filter.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Statistik deskriptif" })).toBeVisible();
+  await expect(page.getByText("3 baris data cocok.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Angka ringkas" })).toBeVisible();
+  await page.locator("summary", { hasText: "Jejak perubahan" }).click();
   await expect(page.getByText("Impor CSV", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Revisi 2" }).filter({ hasText: "Impor CSV" })).toBeVisible();
 

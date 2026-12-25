@@ -1,7 +1,7 @@
 import { getViewer } from "@/server/auth/viewer";
 import { readMutationJson } from "@/server/http/request";
 import { errorResponse } from "@/server/http/respond";
-import { studio, trainModel } from "@/server/modeling/service";
+import { requestTraining, studio } from "@/server/modeling/service";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -18,7 +18,7 @@ export async function GET(request: Request, ctx: Context) {
 export async function POST(request: Request, ctx: Context) {
   try {
     const { id } = await ctx.params;
-    const run = await trainModel(id, await readMutationJson(request));
+    const run = await requestTraining(id, await readMutationJson(request));
     return Response.json({ run }, { status: 201 });
   } catch (error) {
     return errorResponse(error);

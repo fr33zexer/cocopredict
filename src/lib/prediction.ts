@@ -47,6 +47,17 @@ export function unitLabel(unit: string): string {
   return unit.startsWith("kg/year") ? "kg/tahun" : unit;
 }
 
+/** Same idea for area: "ha as reported; ..." is shown as "ha". The full text stays in technical details. */
+export function areaLabel(unit: string): string {
+  return /^ha\b/.test(unit) ? "ha" : unit;
+}
+
+/** Form input: accepts "0,03" and "0.03". Thousands separators are refused to avoid guessing. */
+export function parsePositive(text: string): number | null {
+  const value = /^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : NaN;
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
 // Whole numbers for large values, three significant digits for small ones.
 function short(value: number): string {
   const text = Math.abs(value) >= 100 ? formatNumber(value, 0) : formatNumber(Number(value.toPrecision(3)), 6);

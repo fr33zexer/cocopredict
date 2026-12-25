@@ -13,7 +13,7 @@ export function TextField({
   const hintId = `${name}-hint`;
   const errorId = `${name}-error`;
   return (
-    <div className={className}>
+    <div className={cn("min-w-0", className)}>
       <label htmlFor={name} className="block text-sm font-semibold text-forest">
         {label}
       </label>
@@ -23,8 +23,8 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={cn(hint && hintId, error && errorId) || undefined}
         className={cn(
-          "mt-1 block w-full rounded-md border bg-white px-3 py-2 text-sm text-charcoal",
-          error ? "border-clay" : "border-sage",
+          "mt-1.5 block min-h-11 w-full border bg-paper px-3 py-2 text-base text-charcoal",
+          error ? "border-clay" : "border-forest/30",
         )}
         {...props}
       />

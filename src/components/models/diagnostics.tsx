@@ -13,7 +13,7 @@ function Plot({ data, residual, highlight }: { data: Evaluation["oof"]; residual
   const y = (v: number) => 203 - 182 * (v - low) / (high - low || 1);
   const title = residual ? "Residual OOF" : "Produksi aktual dan OOF";
   return (
-    <figure className="min-w-0 rounded-lg border border-sage/60 bg-white p-4">
+    <figure className="min-w-0 border border-forest/20 bg-paper p-4">
       <figcaption className="font-semibold text-forest">{title}</figcaption>
       <p className="mt-1 text-xs text-muted">{residual ? "Sumbu Y menunjukkan selisih aktual dan OOF." : "Sumbu Y menunjukkan hasil validasi di luar lipatan (OOF)."}</p>
       <svg viewBox="0 0 378 248" role="img" aria-label={title + " terhadap produksi aktual"} className="mt-2 w-full text-muted">
@@ -52,35 +52,35 @@ export function Diagnostics({ result, unit }: { result: Evaluation; unit: string
   const top = ordered[0]!;
   const folds = new Map(result.oof.map(p => [p.code, p]));
   return (
-    <section className="mt-8">
-      <h2 className="font-display text-2xl text-forest">Galat dan pengaruh observasi</h2>
-      <p className="mt-2 text-sm text-muted">Kedua sumbu dalam {unit}. Tiap titik mewakili satu observasi yang disisihkan saat validasi.</p>
+    <section className="mt-10">
+      <h3 className="font-display text-2xl text-forest">Galat dan pengaruh tiap baris</h3>
+      <p className="mt-2 text-sm text-muted">Kedua sumbu dalam {unit}. Tiap titik mewakili satu baris data yang disisihkan saat validasi.</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Plot data={result.oof} residual={false} highlight={top.cook === null ? undefined : top.code} />
         <Plot data={result.oof} residual highlight={top.cook === null ? undefined : top.code} />
       </div>
-      <div className="mt-4 rounded-lg border border-sage/60 bg-white p-5">
-        <h3 className="text-lg font-semibold text-forest">Jarak Cook</h3>
+      <div className="mt-4 border border-forest/20 bg-paper p-5">
+        <h4 className="text-lg font-semibold text-forest">Jarak Cook</h4>
         <p className="mt-2 max-w-prose text-sm leading-relaxed">
           {top.cook === null ? "Nilainya tidak terdefinisi karena galat pelatihan mendekati nol." : (
             <><strong className="text-clay">{top.code}</strong> (titik merah) paling berpengaruh pada koefisien model data lengkap.
-              Observasi ini tetap disertakan. Jarak Cook membantu meninjau pengaruh tiap baris, tanpa menghapusnya.</>
+              Baris ini tetap dipakai. Jarak Cook membantu meninjau pengaruh tiap baris tanpa menghapusnya.</>
           )}
         </p>
         {top.cook !== null && <ol className="mt-4 space-y-2 text-sm">
           {ordered.slice(0, 4).map(p => (
-            <li key={p.code} className="tnum grid grid-cols-[minmax(0,1fr)_2fr_4rem] items-center gap-3">
+            <li key={p.code} className="tnum grid grid-cols-[minmax(0,max-content)_minmax(3rem,1fr)_4rem] items-center gap-3">
               <span className="break-all">{p.code}</span>
-              <div className="h-2 rounded bg-ivory">
-                <div className={p.code === top.code ? "h-2 rounded bg-clay" : "h-2 rounded bg-sage-ink"}
+              <div className="h-2 bg-ivory">
+                <div className={p.code === top.code ? "h-2 bg-clay" : "h-2 bg-sage-ink"}
                   style={{ width: (top.cook ? 100 * p.cook! / top.cook : 0) + "%" }} />
               </div>
               <span className="text-right">{number(p.cook!, 4)}</span>
             </li>
           ))}
         </ol>}
-        <details className="mt-5 border-t border-sage/50 pt-3">
-          <summary className="cursor-pointer text-sm font-semibold text-forest">Lihat semua observasi ({ordered.length})</summary>
+        <details className="mt-5 border-t border-forest/15 pt-3">
+          <summary className="cursor-pointer text-sm font-semibold text-forest">Lihat semua baris data ({ordered.length})</summary>
           <div className="mt-3 overflow-x-auto">
             <table className="tnum w-full whitespace-nowrap text-right text-sm">
               <thead><tr>
@@ -89,7 +89,7 @@ export function Diagnostics({ result, unit }: { result: Evaluation; unit: string
               </tr></thead>
               <tbody>{ordered.map(p => {
                 const fold = folds.get(p.code)!;
-                return <tr key={p.code} className="border-t border-sage/40">
+                return <tr key={p.code} className="border-t border-forest/15">
                   <th scope="row" className="px-2 py-2 text-left">{p.code}</th>
                   {[fold.actual, fold.main, fold.residual, p.residual, p.leverage, p.cook].map((v, i) =>
                     <td key={i} className="px-2">{v === null ? "—" : number(v, 4)}</td>)}

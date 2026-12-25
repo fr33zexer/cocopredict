@@ -69,6 +69,35 @@ export async function trainModel(datasetId: string, input: unknown) {
   });
 }
 
+const trainingRequest = z.strictObject({
+  expectedRevision: expectedRevisionSchema,
+  confirmRetrain: z.boolean().default(false),
+});
+
+/**
+ * Guard in front of trainModel: identical data gives an identical model, so a repeat needs an
+ * explicit confirmation. Training itself is unchanged.
+ */
+export async function requestTraining(datasetId: string, input: unknown) {
+  await requireAdmin(); // must stay the first statement
+  const { expectedRevision, confirmRetrain } = trainingRequest.parse(input);
+  if (!confirmRetrain) {
+    const sql = getSql();
+    const snapshot = await sql.begin(tx => capture(tx, datasetId, expectedRevision));
+    const [same] = await sql<{ id: string; version: number }[]>`
+      select r.id, r.run_version as version
+      from app.model_runs r join app.datasets d on d.id = r.dataset_id
+      where r.dataset_id = ${datasetId} and r.status = 'succeeded' and r.snapshot_sha256 = ${snapshotHash(snapshot)}
+      order by coalesce(r.id = d.active_model_run_id, false) desc, r.run_version desc
+      limit 1`;
+    if (same) {
+      throw new HttpError(409, "MODEL_EXISTS", `Model untuk data ini sudah ada (v${same.version}).`,
+        { runId: same.id, version: same.version });
+    }
+  }
+  return trainModel(datasetId, { expectedRevision });
+}
+
 export async function activateModel(datasetId: string, runId: string, input: unknown) {
   await requireAdmin();
   const { expectedRevision } = revisionInput.parse(input);
@@ -78,9 +107,9 @@ export async function activateModel(datasetId: string, runId: string, input: unk
     const [run] = await tx<{ status: string; dataset_revision: number }[]>`
       select status, dataset_revision from app.model_runs where id = ${runId} and dataset_id = ${d.id}`;
     if (!run) throw notFound();
-    if (run.status !== "succeeded") throw new HttpError(422, "RUN_FAILED", "Versi gagal tidak dapat diaktifkan.");
+    if (run.status !== "succeeded") throw new HttpError(422, "RUN_FAILED", "Versi yang gagal tidak bisa dipakai.");
     if (run.dataset_revision !== d.revision) {
-      throw new HttpError(409, "REVISION_CONFLICT", "Versi ini memakai revisi lama. Latih ulang dengan data terbaru.");
+      throw new HttpError(409, "REVISION_CONFLICT", "Versi ini dibuat dari data lama. Latih ulang dengan data terbaru.");
     }
     await tx`update app.datasets set active_model_run_id = ${runId} where id = ${d.id}`;
     return { activeRunId: runId, revision: d.revision };

@@ -32,7 +32,7 @@ export function RowActions({ datasetId, revision, isDemo, row }: { datasetId: st
 
   const url = `/api/datasets/${datasetId}/observations/${row.id}`;
   const options: Array<[Mode, string]> = [];
-  if (row.status === "included") options.push(["exclude", "Eksklusi"]);
+  if (row.status === "included") options.push(["exclude", "Kecualikan"]);
   if (row.status === "excluded") options.push(["restore", "Pulihkan"]);
   if (!isDemo && row.status !== "archived") {
     options.push(["edit", "Edit"], ["archive", "Arsipkan"]);
@@ -67,7 +67,7 @@ export function RowActions({ datasetId, revision, isDemo, row }: { datasetId: st
   }
 
   const needsReason = mode === "exclude" || mode === "restore";
-  const field = "mt-1 block w-full rounded-md border border-sage bg-white px-2 py-1.5 text-sm";
+  const field = "mt-1 block w-full border border-forest/30 bg-paper px-2 py-1.5 text-sm";
 
   return (
     <div className="min-w-[9rem]">
@@ -82,14 +82,14 @@ export function RowActions({ datasetId, revision, isDemo, row }: { datasetId: st
               setMode(mode === m ? null : m);
               setError(null);
             }}
-            className="rounded-md px-2 py-1 text-xs font-semibold text-forest ring-1 ring-forest/30 hover:bg-ivory"
+            className="min-h-9 border border-forest/30 px-2 py-1 text-xs font-semibold text-forest hover:border-forest"
           >
             {label}
           </button>
         ))}
       </div>
       {mode && (
-        <div className="mt-2 space-y-2 rounded-md bg-ivory p-2">
+        <div className="mt-2 space-y-2 bg-ivory p-2">
           {needsReason && (
             <div>
               <label htmlFor={`${uid}-reason`} className="block text-xs font-semibold text-forest">
@@ -104,7 +104,7 @@ export function RowActions({ datasetId, revision, isDemo, row }: { datasetId: st
                 Alasan (opsional)
               </label>
               <input id={`${uid}-areason`} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className={field} />
-              <p className="mt-1 text-xs text-muted">Baris tidak dihapus; statusnya menjadi archived.</p>
+              <p className="mt-1 text-xs text-muted">Baris tidak dihapus, hanya ditandai diarsipkan.</p>
             </div>
           )}
           {mode === "edit" && (

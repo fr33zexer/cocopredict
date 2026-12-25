@@ -1,31 +1,21 @@
-import { StatusChip } from "@/components/ui/status-chip";
 import { formatInteger } from "@/lib/format";
 import type { DatasetDetail } from "@/server/datasets/service";
 
 function Item({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className="min-w-0 wrap-anywhere">
       <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
       <dd className="mt-0.5 text-sm text-charcoal">{children}</dd>
     </div>
   );
 }
 
-/** Definition, source and quality status of the selected dataset. Everything comes from the database row. */
+/** Definition and source of the selected dataset. Everything comes from the database row. */
 export function DatasetMeta({ d }: { d: DatasetDetail }) {
   return (
-    <section aria-labelledby="meta-title" className="rounded-lg border border-sage bg-white p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="meta-title" className="font-display text-xl text-forest">
-          {d.name}
-        </h2>
-        {d.qualityState === "provisional" && <StatusChip tone="provisional" />}
-        <StatusChip tone="neutral" label={d.mode === "demo" ? "Demo publik" : "Dataset pribadi (hanya admin)"} />
-        {d.stale && <StatusChip tone="stale" />}
-        {d.archived && <StatusChip tone="stale" label="Diarsipkan (hanya baca)" />}
-      </div>
-      {d.description && <p className="mt-2 max-w-prose text-sm text-charcoal">{d.description}</p>}
-      {d.qualityNotes && <p className="mt-2 max-w-prose rounded-md bg-ochre-wash p-3 text-sm text-charcoal">{d.qualityNotes}</p>}
+    <section aria-labelledby="meta-title">
+      <h3 id="meta-title" className="font-display text-2xl text-forest">Keterangan data</h3>
+      {d.mode === "demo" && d.description && <p className="mt-2 max-w-prose text-sm">{d.description}</p>}
 
       <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
         <Item label="Satuan produksi">{d.productionUnit}</Item>
@@ -39,9 +29,9 @@ export function DatasetMeta({ d }: { d: DatasetDetail }) {
         <Item label="Revisi data">
           <span className="tnum">{d.revision}</span>
         </Item>
-        <Item label="Observasi">
+        <Item label="Baris data">
           <span className="tnum">
-            {formatInteger(d.counts.included)} dipakai, {formatInteger(d.counts.excluded)} dieksklusi, {formatInteger(d.counts.archived)} diarsipkan
+            {formatInteger(d.counts.included)} dipakai, {formatInteger(d.counts.excluded)} dikecualikan, {formatInteger(d.counts.archived)} diarsipkan
           </span>
         </Item>
         <Item label="Sumber">

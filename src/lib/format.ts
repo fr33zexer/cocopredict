@@ -15,6 +15,11 @@ export function formatWib(date: Date): string {
   return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(date) + " WIB";
 }
 
+/** The demo dataset is stored with a "(demo, provisional)" suffix; pages state that status separately. */
+export function displayName(name: string): string {
+  return name.replace(/\s*\(demo, provisional\)$/, "");
+}
+
 export function formatInteger(value: number): string {
   return formatNumber(value, 0);
 }

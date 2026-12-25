@@ -115,7 +115,7 @@ function parseNumber(raw: string, column: string, rule: "positive" | "nonnegativ
     return { error: err("NOT_NUMERIC", `${column}: "${s.slice(0, 30)}" bukan angka desimal biasa (tanpa eksponen, spasi, atau teks).`, column) };
   }
   const n = Number(s);
-  if (!Number.isFinite(n)) return { error: err("NOT_FINITE", `${column}: nilai tidak finite.`, column) };
+  if (!Number.isFinite(n)) return { error: err("NOT_FINITE", `${column}: angkanya terlalu besar.`, column) };
   if (rule === "positive" && n <= 0) {
     return { error: err("NOT_POSITIVE", `${column}: harus lebih besar dari 0 (nilai: ${s}).`, column) };
   }
@@ -269,7 +269,7 @@ export function validateImport({ csv, dataset, existing }: ValidateInput): Impor
       const vk = `${canon(age.value!)}|${canon(area.value!)}|${canon(prod.value!)}`;
       const other = fileValues.get(vk) ?? existingByValues.get(vk);
       if (other && other !== code) {
-        warnings.push(err("IDENTICAL_VALUES", `Angka umur, luas dan produksi identik dengan observasi "${other}" (ID berbeda). Ditandai untuk ditinjau, bukan dianggap duplikat.`));
+        warnings.push(err("IDENTICAL_VALUES", `Angka umur, luas dan produksi identik dengan baris "${other}" (ID berbeda). Ditandai untuk ditinjau, bukan dianggap duplikat.`));
       }
       fileValues.set(vk, fileValues.get(vk) ?? code);
       return {
@@ -300,7 +300,7 @@ export function validateImport({ csv, dataset, existing }: ValidateInput): Impor
     fileErrors.push(
       err(
         "CAP_EXCEEDED",
-        `Dataset akan berisi ${base.activeBefore + validRows} observasi aktif. Batas ${MAX_ACTIVE_OBSERVATIONS} (saat ini ${base.activeBefore} aktif).`,
+        `Dataset akan berisi ${base.activeBefore + validRows} baris data aktif. Batas ${MAX_ACTIVE_OBSERVATIONS} (saat ini ${base.activeBefore} aktif).`,
       ),
     );
   }

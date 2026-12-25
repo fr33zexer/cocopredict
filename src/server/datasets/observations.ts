@@ -170,7 +170,7 @@ export const addObservationSchema = z
 async function capCheck(tx: Tx, datasetId: string, adding: number) {
   const active = await countIncluded(tx, datasetId);
   if (active + adding > MAX_ACTIVE_OBSERVATIONS) {
-    throw new HttpError(422, "CAP_EXCEEDED", `Maksimal ${MAX_ACTIVE_OBSERVATIONS} observasi aktif per dataset (saat ini ${active}).`);
+    throw new HttpError(422, "CAP_EXCEEDED", `Maksimal ${MAX_ACTIVE_OBSERVATIONS} baris data aktif per dataset (saat ini ${active}).`);
   }
 }
 
@@ -258,7 +258,7 @@ export const editObservationSchema = z
   })
   .strict()
   .refine((v) => Object.keys(v).some((k) => k !== "expectedRevision" && (v as Record<string, unknown>)[k] !== undefined), {
-    message: "Tidak ada field yang diubah.",
+    message: "Tidak ada isian yang diubah.",
   });
 
 /**
@@ -273,7 +273,7 @@ export async function editObservation(datasetId: string, obsId: string, input: z
     const d = await lockDataset(tx, datasetId, data.expectedRevision);
     requireUserDataset(d);
     const o = await lockObservation(tx, d.id, obsId);
-    if (o.row_status === "archived") throw new HttpError(409, "OBSERVATION_ARCHIVED", "Observasi yang diarsipkan tidak dapat diedit.");
+    if (o.row_status === "archived") throw new HttpError(409, "OBSERVATION_ARCHIVED", "Baris yang diarsipkan tidak bisa diubah.");
 
     const next = {
       age: data.treeAgeYears ?? o.tree_age_years,
@@ -324,7 +324,7 @@ export async function archiveObservation(datasetId: string, obsId: string, input
     const d = await lockDataset(tx, datasetId, data.expectedRevision);
     requireUserDataset(d);
     const o = await lockObservation(tx, d.id, obsId);
-    if (o.row_status === "archived") throw new HttpError(409, "ALREADY_ARCHIVED", "Observasi sudah diarsipkan.");
+    if (o.row_status === "archived") throw new HttpError(409, "ALREADY_ARCHIVED", "Baris ini sudah diarsipkan.");
     const [row] = await tx.unsafe<ObsRow[]>(
       `update app.observations set row_status = 'archived', exclusion_reason = null
        where id = $1::uuid and dataset_id = $2::uuid returning ${OBS_COLUMNS}`,
@@ -358,7 +358,7 @@ export async function excludeObservation(datasetId: string, obsId: string, input
     const d = await lockDataset(tx, datasetId, data.expectedRevision);
     const o = await lockObservation(tx, d.id, obsId);
     if (o.row_status !== "included") {
-      throw new HttpError(409, "INVALID_TRANSITION", `Hanya observasi berstatus included yang dapat dieksklusi (status saat ini: ${o.row_status}).`);
+      throw new HttpError(409, "INVALID_TRANSITION", "Hanya baris yang sedang dipakai yang bisa dikecualikan.");
     }
     const [row] = await tx.unsafe<ObsRow[]>(
       `update app.observations set row_status = 'excluded', exclusion_reason = $3
@@ -386,7 +386,7 @@ export async function restoreObservation(datasetId: string, obsId: string, input
     const d = await lockDataset(tx, datasetId, data.expectedRevision);
     const o = await lockObservation(tx, d.id, obsId);
     if (o.row_status !== "excluded") {
-      throw new HttpError(409, "INVALID_TRANSITION", `Hanya observasi berstatus excluded yang dapat dipulihkan (status saat ini: ${o.row_status}).`);
+      throw new HttpError(409, "INVALID_TRANSITION", "Hanya baris yang dikecualikan yang bisa dipulihkan.");
     }
     await capCheck(tx, d.id, 1);
     const [row] = await tx.unsafe<ObsRow[]>(

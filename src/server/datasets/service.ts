@@ -291,7 +291,7 @@ export async function updateDatasetMetadata(datasetId: string, input: UpdateMeta
     const changes = Object.keys(META_COLUMNS).filter((k) => (data as Record<string, unknown>)[k] !== undefined) as Array<
       keyof typeof META_COLUMNS
     >;
-    if (changes.length === 0) throw new HttpError(422, "NO_CHANGES", "Tidak ada field yang diubah.");
+    if (changes.length === 0) throw new HttpError(422, "NO_CHANGES", "Tidak ada isian yang diubah.");
 
     const definitionChange = changes.some((k) => (DEFINITION_KEYS as readonly string[]).includes(k));
     if (definitionChange) {
@@ -301,7 +301,7 @@ export async function updateDatasetMetadata(datasetId: string, input: UpdateMeta
         throw new HttpError(
           409,
           "DEFINITION_LOCKED",
-          "Satuan dan periode tidak dapat diubah setelah dataset berisi observasi. Buat dataset baru untuk definisi yang berbeda.",
+          "Satuan dan periode tidak bisa diubah setelah dataset berisi data. Buat dataset baru untuk definisi yang berbeda.",
         );
       }
     }

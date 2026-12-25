@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * convenience for the UI. It is NOT the security boundary: every page, Route Handler
  * and service re-checks on the server (getViewer / requireAdmin).
  */
-const ADMIN_ONLY_PREFIXES = ["/app/history"];
+const ADMIN_ONLY_PREFIXES = ["/riwayat"];
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
@@ -36,7 +36,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const path = request.nextUrl.pathname;
   if (!hasSession && ADMIN_ONLY_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
     const login = request.nextUrl.clone();
-    login.pathname = "/login";
+    login.pathname = "/masuk";
     login.search = `?next=${encodeURIComponent(path)}`;
     const redirect = NextResponse.redirect(login);
     for (const c of response.cookies.getAll()) redirect.cookies.set(c);

@@ -6,8 +6,8 @@ import type { studio } from "../src/server/modeling/service";
 const origin = "http://localhost:3100";
 const jar = new Map<string, string>();
 
-async function request(path: string, revision?: number) {
-  const res = await fetch(origin + path, {
+async function call(path: string, revision?: number) {
+  return fetch(origin + path, {
     method: revision ? "POST" : "GET",
     redirect: "error",
     headers: {
@@ -16,7 +16,11 @@ async function request(path: string, revision?: number) {
     },
     body: revision ? JSON.stringify({ expectedRevision: revision }) : undefined,
   });
-  if (!res.ok) throw new Error("Studio Model HTTP " + res.status);
+}
+
+async function request(path: string, revision?: number) {
+  const res = await call(path, revision);
+  if (!res.ok) throw new Error("Model HTTP " + res.status);
   return res.json();
 }
 
@@ -37,9 +41,13 @@ async function trainDemo() {
     });
     if (error) throw new Error("Login admin DEV gagal.");
     const base = "/api/datasets/" + id + "/model-runs";
-    const { run } = await request(base, revision);
-    if (run.failure) throw new Error(run.failure);
-    await request(base + "/" + run.id + "/activate", revision);
+    const res = await call(base, revision);
+    const body = await res.json();
+    // A successful run for this exact data already exists: activate it instead of training a copy.
+    const existing: string | undefined = body.error?.code === "MODEL_EXISTS" ? body.error.details.runId : undefined;
+    if (!res.ok && !existing) throw new Error("Model HTTP " + res.status);
+    if (body.run?.failure) throw new Error(body.run.failure);
+    await request(base + "/" + (existing ?? body.run.id) + "/activate", revision);
   }
   const after: typeof before = await request(path);
   if (!after.selected?.active || after.selected.stale || !after.result) throw new Error("Periksa ulang revisi dan versi aktif.");

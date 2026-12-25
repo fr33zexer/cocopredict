@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { HomePrediction } from "@/components/predict/home-prediction";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ResultCard, type PredictionDisplay } from "@/components/ui/result-card";
 import { StaleBanner } from "@/components/ui/stale-banner";
@@ -28,12 +29,12 @@ describe("status components", () => {
 
   it("stale banner explains both revisions, and renders nothing when they match", () => {
     const html = renderToStaticMarkup(<StaleBanner runRevision={4} datasetRevision={5} isAdmin={false} />);
-    expect(html).toContain("Model belum memakai revisi terbaru");
+    expect(html).toContain("Data sudah berubah sejak model dilatih");
     expect(html).toContain(">4<");
     expect(html).toContain(">5<");
     expect(html).toContain("Hanya admin");
     expect(renderToStaticMarkup(<StaleBanner runRevision={5} datasetRevision={5} isAdmin />)).toBe("");
-    expect(renderToStaticMarkup(<StaleBanner runRevision={4} datasetRevision={5} isAdmin />)).toContain("/app/models");
+    expect(renderToStaticMarkup(<StaleBanner runRevision={4} datasetRevision={5} isAdmin />)).toContain('href="/model"');
   });
 
   it("result card shows a negative estimate as computed, never clamped, with the warning", () => {
@@ -44,7 +45,7 @@ describe("status components", () => {
     expect(html).toContain("Estimasi matematis, tidak mungkin secara fisik");
     expect(html).toContain("Data provisional");
     expect(html).toContain("Di luar rentang data latih");
-    expect(html).toContain("Model belum memakai revisi terbaru");
+    expect(html).toContain("Dibuat dari data lama");
     expect(html).toContain('data-negative="true"');
   });
 
@@ -56,8 +57,32 @@ describe("status components", () => {
   });
 
   it("empty state renders its action as a real link", () => {
-    const html = renderToStaticMarkup(<EmptyState title="T" body="B" action={{ href: "/app/methodology", label: "Baca" }} />);
-    expect(html).toContain('href="/app/methodology"');
+    const html = renderToStaticMarkup(<EmptyState title="T" body="B" action={{ href: "/metodologi", label: "Baca" }} />);
+    expect(html).toContain('href="/metodologi"');
+  });
+});
+
+describe("home prediction panel", () => {
+  const text = (html: string) => html.replace(/<[^>]*>/g, " ");
+
+  it("says why there is no bar when no model is in use or the data cannot be read, with no number", () => {
+    const guest = renderToStaticMarkup(<HomePrediction state={{ kind: "no-model", admin: false }} />);
+    expect(guest).toContain("Model belum tersedia.");
+    expect(guest).toContain('href="/data"');
+    expect(guest).not.toContain("<form");
+    const admin = renderToStaticMarkup(<HomePrediction state={{ kind: "no-model", admin: true }} />);
+    expect(admin).toContain('href="/model"');
+    const broken = renderToStaticMarkup(<HomePrediction state={{ kind: "error" }} />);
+    expect(broken).toContain("Data sedang tidak bisa dimuat.");
+    for (const html of [guest, admin, broken]) expect(text(html)).not.toMatch(/\d/);
+  });
+
+  it("shows the two inputs and no estimate before anything is calculated", () => {
+    const ranges = { age: { min: 1, max: 2 }, area: { min: 3, max: 4 } };
+    const html = renderToStaticMarkup(<HomePrediction state={{ kind: "ready", datasetId: "x", ranges, areaUnit: "ha as reported" }} />);
+    expect(html).toContain("Umur pohon (tahun)");
+    expect(html).toContain("Luas lahan (ha)");
+    expect(html).not.toContain("Perkiraan hasil setahun");
   });
 });
 

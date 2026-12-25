@@ -150,7 +150,7 @@ for (const [role, status] of [["guest", 401], ["user", 403]] as const) {
       expect((await http("/api/predictions", body, jar)).status).toBe(status);
       expect((await http("/api/predictions", undefined, jar)).status).toBe(status);
       await expect(predict(await getViewer(), request(data.id))).rejects.toMatchObject({ status: 404 });
-      const page = await fetch(origin + "/app/history", { redirect: "manual", headers: { cookie: jar ? cookieHeader(jar) : "" } });
+      const page = await fetch(origin + "/riwayat", { redirect: "manual", headers: { cookie: jar ? cookieHeader(jar) : "" } });
       expect(await page.text()).not.toContain("Test predict");
     } finally {
       env.cookies = new Map(admin);

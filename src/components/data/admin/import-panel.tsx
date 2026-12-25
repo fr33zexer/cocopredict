@@ -66,12 +66,12 @@ export function ImportPanel({ datasetId, definition }: Props) {
   const shown = report ? [...report.rows].sort((a, b) => Number(a.valid) - Number(b.valid)).slice(0, 100) : [];
 
   return (
-    <section aria-labelledby="import-title" className="rounded-lg border border-sage bg-white p-4">
-      <h3 id="import-title" className="font-display text-lg text-forest">
+    <section aria-labelledby="import-title" className="min-w-0 border border-forest/20 bg-paper p-4">
+      <h3 id="import-title" className="font-display text-2xl text-forest">
         Impor CSV
       </h3>
       <p className="mt-1 max-w-prose text-sm text-charcoal">
-        Pemisah kolom koma, desimal titik, UTF-8, maksimal {mb} MB dan {MAX_ACTIVE_OBSERVATIONS} observasi aktif. Setiap baris harus
+        Pemisah kolom koma, desimal titik, UTF-8, maksimal {mb} MB dan {MAX_ACTIVE_OBSERVATIONS} baris data aktif. Setiap baris harus
         memuat <code>production_unit</code> = <strong>{definition.productionUnit}</strong>, <code>area_unit</code> ={" "}
         <strong>{definition.areaUnit}</strong> dan <code>period_key</code> = <strong>{definition.periodKey}</strong>. Tidak ada konversi
         otomatis. Pratinjau tidak menyimpan apa pun.{" "}
@@ -81,7 +81,7 @@ export function ImportPanel({ datasetId, definition }: Props) {
       </p>
 
       <div className="mt-3 flex flex-wrap items-end gap-3">
-        <div>
+        <div className="min-w-0 max-w-full">
           <label htmlFor="import-file" className="block text-sm font-semibold text-forest">
             Berkas CSV
           </label>
@@ -89,7 +89,7 @@ export function ImportPanel({ datasetId, definition }: Props) {
             id="import-file"
             type="file"
             accept=".csv,text/csv"
-            className="mt-1 block text-sm"
+            className="mt-1 block w-full max-w-full text-sm"
             onChange={(e) => {
               setFile(e.target.files?.[0] ?? null);
               setPreview(null);
@@ -106,15 +106,21 @@ export function ImportPanel({ datasetId, definition }: Props) {
       </div>
 
       {outcome?.kind === "error" && (
-        <p role="alert" className="mt-3 rounded-md bg-clay-wash p-3 text-sm font-medium text-clay">
+        <p role="alert" className="mt-3 bg-clay-wash p-3 text-sm font-medium text-clay">
           {outcome.text}
         </p>
       )}
       {outcome?.kind === "saved" && (
-        <p role="status" className="mt-3 rounded-md bg-ochre-wash p-3 text-sm text-charcoal">
-          Tersimpan: {outcome.inserted} observasi ({outcome.warningRows} dengan peringatan). Revisi dataset sekarang {outcome.revision}.
-          Model yang dilatih pada revisi sebelumnya akan ditandai belum memakai revisi terbaru.
-        </p>
+        <div role="status" className="mt-3 bg-ochre-wash p-3 text-sm text-charcoal">
+          <p>
+            Tersimpan: {outcome.inserted} baris data ({outcome.warningRows} dengan peringatan). Kalau sudah ada model, latih ulang
+            supaya data baru ikut dihitung.
+          </p>
+          <details className="mt-1 text-xs">
+            <summary className="cursor-pointer">Detail teknis</summary>
+            <p className="mt-1">Revisi dataset sekarang {outcome.revision}.</p>
+          </details>
+        </div>
       )}
 
       {report && (
@@ -123,7 +129,7 @@ export function ImportPanel({ datasetId, definition }: Props) {
             <StatusChip tone={report.canCommit ? "active" : "error"} label={report.canCommit ? "Siap disimpan" : "Tidak dapat disimpan"} />
             <span className="tnum">
               {report.totalRows} baris, {report.validRows} valid, {report.invalidRows} tidak valid, {report.warningRows} dengan peringatan.
-              Observasi aktif sebelum impor: {report.activeBefore}.
+              Baris aktif sebelum impor: {report.activeBefore}.
             </span>
           </p>
           {report.fileErrors.length > 0 && (
@@ -145,7 +151,7 @@ export function ImportPanel({ datasetId, definition }: Props) {
                     <th scope="col" className="py-1">Catatan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-sage/40 align-top">
+                <tbody className="divide-y divide-forest/15 align-top">
                   {shown.map((r) => (
                     <tr key={r.line}>
                       <td className="tnum py-1.5 pr-3">{r.line}</td>

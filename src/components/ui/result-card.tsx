@@ -13,7 +13,7 @@ export type PredictionDisplay = {
   stale: boolean;
   extrapolated: boolean;
   breakdown?: { intercept: number; ageTerm: number; areaTerm: number };
-  /** Readable equation shown under the number. */
+  /** Readable equation, shown with the technical details. */
   equation?: string;
 };
 
@@ -32,7 +32,7 @@ export function ResultCard({
   emptyBody?: string;
 }) {
   if (!result) {
-    return <EmptyState title={emptyTitle} body={emptyBody ?? "Hasil prediksi akan tampil di sini."} />;
+    return <EmptyState title={emptyTitle} body={emptyBody ?? "Hasil perkiraan akan tampil di sini."} />;
   }
   const negative = result.value < 0;
   return (
@@ -40,46 +40,46 @@ export function ResultCard({
       aria-label="Hasil prediksi"
       data-negative={negative}
       className={cn(
-        "rounded-lg border p-5",
-        negative ? "border-clay/40 bg-clay-wash" : "border-sage bg-white",
+        "min-w-0 border p-5 sm:p-6",
+        negative ? "border-clay/50 bg-clay-wash" : "border-forest/20 bg-paper",
         result.extrapolated && "border-dashed border-ochre",
       )}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2 empty:hidden">
         {result.provisional && <StatusChip tone="provisional" />}
         {result.stale && <StatusChip tone="stale" />}
         {result.extrapolated && <StatusChip tone="extrapolation" />}
         {negative && <StatusChip tone="negative" />}
       </div>
 
-      <p className={cn("mt-4 font-display text-4xl tnum", negative ? "text-clay" : "text-forest")}>
+      <p className="eyebrow text-muted">Perkiraan hasil setahun</p>
+      <p className={cn("mt-1 break-words font-display text-6xl leading-none", negative ? "text-clay" : "text-forest")}>
         {formatNumber(result.value, 2)} <span className="font-sans text-base font-medium">{result.unit}</span>
       </p>
 
       {negative && (
-        <p className="mt-2 text-sm text-clay">
+        <p className="mt-3 text-sm text-clay">
           Estimasi matematis, tidak mungkin secara fisik. Jangan dipakai sebagai dasar keputusan panen.
         </p>
       )}
-
-      {result.equation && <p className="mt-3 text-sm leading-relaxed tnum wrap-anywhere">{result.equation}</p>}
 
       <p className="mt-4 text-xs text-muted">
         {result.datasetLabel} · {result.modelLabel}
       </p>
 
       {result.breakdown && (
-        <details className="mt-3 border-t border-charcoal/10 pt-3 text-sm">
+        <details className="mt-3 border-t border-charcoal/15 pt-3 text-sm">
           <summary className="cursor-pointer text-muted">Detail teknis</summary>
+          {result.equation && <p className="mt-2 leading-relaxed tnum wrap-anywhere">{result.equation}</p>}
           <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 tnum">
             <dt className="text-muted">Intersep</dt>
-            <dd>{formatNumber(result.breakdown.intercept, 3)}</dd>
+            <dd className="text-right">{formatNumber(result.breakdown.intercept, 3)}</dd>
             <dt className="text-muted">Kontribusi umur</dt>
-            <dd>{formatNumber(result.breakdown.ageTerm, 3)}</dd>
+            <dd className="text-right">{formatNumber(result.breakdown.ageTerm, 3)}</dd>
             <dt className="text-muted">Kontribusi luas</dt>
-            <dd>{formatNumber(result.breakdown.areaTerm, 3)}</dd>
+            <dd className="text-right">{formatNumber(result.breakdown.areaTerm, 3)}</dd>
             <dt className="text-muted">Jumlah</dt>
-            <dd>{formatNumber(result.value, 3)}</dd>
+            <dd className="text-right">{formatNumber(result.value, 3)}</dd>
           </dl>
         </details>
       )}

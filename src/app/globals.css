@@ -5,10 +5,12 @@
  * Contrast is asserted by tests/unit/design-tokens.test.ts, which reads these values.
  * Semantic roles: ochre = needs attention (provisional, stale, extrapolation);
  * clay = physically invalid or error; forest/sage = normal.
+ * Corners are square throughout; surfaces are separated by thin lines, not shadows.
  */
 @theme {
   --color-forest: #173d32;
   --color-ivory: #f5f3eb;
+  --color-paper: #fcfbf6;
   --color-charcoal: #252b28;
   --color-sage: #90a888;
   --color-sage-ink: #4f6b4a;
@@ -20,8 +22,8 @@
   --color-clay-wash: #f3ddd6;
   --color-muted: #5b655f;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
 }
 
 @layer base {
@@ -30,16 +32,23 @@
     color: var(--color-charcoal);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    /* Keeps focused elements and anchors clear of the fixed navbar. */
+    scroll-padding-top: 6rem;
   }
   body {
     min-height: 100vh;
-    font-feature-settings: "tnum" 0;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--color-forest);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
-  .on-dark :focus-visible {
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
     outline-color: var(--color-ochre-lite);
   }
   ::selection {
@@ -48,15 +57,49 @@
   }
 }
 
+@layer components {
+  /* Small spaced capitals above a heading. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+  /* Text link with a rule under it, used for secondary calls to action. */
+  .link-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 2.75rem;
+    border-bottom: 1px solid currentColor;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
 @layer utilities {
+  /* Cormorant ships old-style figures by default; numbers here need lining figures. */
+  .font-display {
+    font-feature-settings: "lnum" 1;
+  }
   .tnum {
     font-variant-numeric: tabular-nums;
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

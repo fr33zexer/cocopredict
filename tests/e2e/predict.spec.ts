@@ -1,13 +1,14 @@
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { cleanupTestData, countTestRows, ownerSql, requireEnv, testSlug } from "../integration/helpers/db";
+import { cleanupTestData, countTestRows, ownerSql, testSlug } from "../integration/helpers/db";
 import { modelCsv, unit } from "../integration/helpers/model-data";
+import { expectNoSidewaysScroll, signIn } from "./helpers";
 
 async function shot(page: Page, name: string) {
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expectNoSidewaysScroll(page);
     await page.screenshot({ path: path.resolve("_ai/reports/screens", name + "-" + width + ".png"), fullPage: true });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -22,7 +23,7 @@ test("guest predicts, admin predicts and saves, history lists it", async ({ page
   const owner = await ownerSql();
   try {
     await cleanupTestData(owner);
-    await page.goto("/app/predict");
+    await page.goto("/prediksi");
     await fill(page, 0, "20", "0,03");
     await page.getByRole("button", { name: "Tambah skenario" }).click();
     await fill(page, 0, "20", "0,03");
@@ -43,11 +44,7 @@ test("guest predicts, admin predicts and saves, history lists it", async ({ page
     await dialog.getByRole("button", { name: "Tetap hitung" }).click();
     await expect(page.getByRole("article").first()).toContainText("Di luar rentang data latih");
 
-    await page.goto("/login?next=%2Fapp%2Fpredict");
-    await page.getByLabel("Email").fill(requireEnv("TEST_ADMIN_EMAIL"));
-    await page.getByLabel("Kata sandi").fill(requireEnv("TEST_ADMIN_PASSWORD"));
-    await page.getByRole("button", { name: "Masuk" }).click();
-    await expect(page).toHaveURL(/\/app\/predict$/);
+    await signIn(page, "/prediksi");
 
     // Saved rows are immutable, so the admin saves against a disposable test- dataset.
     const slug = testSlug("predict-ui");
@@ -62,7 +59,7 @@ test("guest predicts, admin predicts and saves, history lists it", async ({ page
     const { run } = await trained.json();
     expect((await page.request.post(api + "/model-runs/" + run.id + "/activate", { headers, data: { expectedRevision: 2 } })).status()).toBe(200);
 
-    await page.goto("/app/predict?dataset=" + slug);
+    await page.goto("/prediksi?dataset=" + slug);
     await fill(page, 0, "18", "0,006");
     await page.getByRole("button", { name: "Hitung perkiraan" }).click();
     await page.getByRole("button", { name: "Simpan ke riwayat" }).click();
@@ -71,7 +68,7 @@ test("guest predicts, admin predicts and saves, history lists it", async ({ page
     const item = page.getByRole("listitem").filter({ hasText: "Test prediksi" }).first();
     await expect(item).toContainText("-216,4");
     await expect(item).toContainText("WIB");
-    await expect(item).toContainText("Model v1");
+    await expect(item).toContainText("Model versi 1");
     await shot(page, "history");
   } finally {
     try {

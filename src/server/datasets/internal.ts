@@ -16,8 +16,8 @@ const DECIMAL_RE = /^-?\d+(\.\d+)?$/;
 export const notFound = () => new HttpError(404, "NOT_FOUND", "Data tidak ditemukan.");
 
 export const expectedRevisionSchema = z
-  .number({ error: "expectedRevision wajib berupa bilangan bulat." })
-  .int("expectedRevision wajib berupa bilangan bulat.")
+  .number({ error: "Nomor revisi data tidak terbaca. Muat ulang halaman." })
+  .int("Nomor revisi data tidak terbaca. Muat ulang halaman.")
   .min(1, "expectedRevision minimal 1.");
 
 /**
@@ -36,12 +36,12 @@ function decimalText(rule: "positive" | "nonnegative") {
       // Strings must be plain decimals. A JSON number may stringify with an exponent (1e-7).
       const okFormat = DECIMAL_RE.test(s) || (typeof v === "number" && /^-?\d+(\.\d+)?e[+-]?\d+$/i.test(s));
       if (!okFormat) {
-        ctx.addIssue({ code: "custom", message: "Harus berupa angka desimal yang finite." });
+        ctx.addIssue({ code: "custom", message: "Harus berupa angka." });
         return z.NEVER;
       }
       const n = Number(s);
       if (!Number.isFinite(n) || s.length > 40) {
-        ctx.addIssue({ code: "custom", message: "Harus berupa angka desimal yang finite." });
+        ctx.addIssue({ code: "custom", message: "Harus berupa angka." });
         return z.NEVER;
       }
       if (rule === "positive" && n <= 0) {
@@ -85,10 +85,10 @@ export async function lockDataset(tx: Tx, datasetId: string, expectedRevision: n
     throw new HttpError(
       409,
       "REVISION_CONFLICT",
-      `Dataset sudah berubah (revisi saat ini ${d.revision}, Anda memakai ${expectedRevision}). Muat ulang lalu ulangi.`,
+      `Data sudah berubah sejak halaman ini dibuka (revisi saat ini ${d.revision}, yang kamu lihat ${expectedRevision}). Muat ulang halaman lalu coba lagi.`,
     );
   }
-  if (d.archived_at) throw new HttpError(409, "DATASET_ARCHIVED", "Dataset sudah diarsipkan dan tidak dapat diubah.");
+  if (d.archived_at) throw new HttpError(409, "DATASET_ARCHIVED", "Dataset sudah diarsipkan dan tidak bisa diubah.");
   return d;
 }
 
@@ -97,7 +97,7 @@ export function requireUserDataset(d: LockedDataset): void {
     throw new HttpError(
       422,
       "DEMO_READONLY",
-      "Dataset demo hanya mengizinkan eksklusi dan pemulihan observasi. Nilai sumber tidak dapat diubah.",
+      "Di data contoh, baris hanya bisa dikecualikan atau dipulihkan. Nilai aslinya tidak bisa diubah.",
     );
   }
 }

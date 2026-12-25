@@ -3,20 +3,22 @@ import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-3 px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 const variants = {
   primary: "bg-forest text-ivory hover:bg-forest/90",
-  secondary: "bg-white text-forest ring-1 ring-forest/30 hover:bg-ivory",
+  secondary: "border border-forest/40 bg-paper text-forest hover:border-forest",
 } as const;
 
 type Variant = keyof typeof variants;
+
+export const buttonClass = (variant: Variant = "primary", className?: string) => cn(base, variants[variant], className);
 
 export function Button({
   variant = "primary",
   className,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button className={cn(base, variants[variant], className)} {...props} />;
+  return <button className={buttonClass(variant, className)} {...props} />;
 }
 
 export function LinkButton({
@@ -24,5 +26,5 @@ export function LinkButton({
   className,
   ...props
 }: ComponentProps<typeof Link> & { variant?: Variant }) {
-  return <Link className={cn(base, variants[variant], className)} {...props} />;
+  return <Link className={buttonClass(variant, className)} {...props} />;
 }

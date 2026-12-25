@@ -67,12 +67,12 @@ describe("Origin check for Route Handlers", () => {
 
 describe("safeNextPath (open redirect guard)", () => {
   it("allows same-site relative paths", () => {
-    expect(safeNextPath("/app/history")).toBe("/app/history");
+    expect(safeNextPath("/riwayat")).toBe("/riwayat");
   });
   it.each(["//evil.example", "/\\evil.example", "https://evil.example", "javascript:alert(1)", "app", "/a\nb", "", null, undefined])(
     "rejects %j",
     (v) => {
-      expect(safeNextPath(v as string)).toBe("/app");
+      expect(safeNextPath(v as string)).toBe("/");
     },
   );
 });
