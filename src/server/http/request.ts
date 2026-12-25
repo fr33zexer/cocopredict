@@ -3,11 +3,29 @@ import { assertJsonContentType, assertSameOrigin } from "../auth/origin";
 import { HttpError } from "./errors";
 import { MAX_IMPORT_BYTES } from "@/lib/data/import-validate";
 
-/** Same-origin and JSON checks for a mutating Route Handler, then the parsed body (null if malformed). */
-export async function readMutationJson(request: Request): Promise<unknown> {
+export const MAX_JSON_BYTES = 4096;
+/** Admin forms carry a few long text fields. */
+export const MAX_ADMIN_JSON_BYTES = 32 * 1024;
+
+/**
+ * Same-origin and JSON checks for a mutating Route Handler, then the parsed body ({} if malformed).
+ * The body is size capped before it is parsed, because this runs before authorization.
+ */
+export async function readMutationJson(request: Request, max = MAX_ADMIN_JSON_BYTES): Promise<unknown> {
   assertSameOrigin(request);
   assertJsonContentType(request);
-  return (await request.json().catch(() => null)) ?? {};
+  const bytes = await readCapped(request, max,
+    () => new HttpError(413, "BODY_TOO_LARGE", "Isi permintaan terlalu besar."));
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** readMutationJson for the small prediction bodies. */
+export function readSmallJson(request: Request): Promise<unknown> {
+  return readMutationJson(request, MAX_JSON_BYTES);
 }
 
 /** Same-origin check only, for bodiless mutations (DELETE). */
@@ -27,21 +45,6 @@ export async function readCsvBody(request: Request): Promise<Uint8Array> {
   }
   return readCapped(request, MAX_IMPORT_BYTES,
     () => new HttpError(413, "FILE_TOO_LARGE", `Berkas melebihi batas ${MAX_IMPORT_BYTES / 1024 / 1024} MB.`));
-}
-
-export const MAX_JSON_BYTES = 4096;
-
-/** readMutationJson for small request bodies: anything over MAX_JSON_BYTES is refused with 413. */
-export async function readSmallJson(request: Request): Promise<unknown> {
-  assertSameOrigin(request);
-  assertJsonContentType(request);
-  const bytes = await readCapped(request, MAX_JSON_BYTES,
-    () => new HttpError(413, "BODY_TOO_LARGE", "Isi permintaan terlalu besar."));
-  try {
-    return JSON.parse(new TextDecoder().decode(bytes)) ?? {};
-  } catch {
-    return {};
-  }
 }
 
 async function readCapped(request: Request, max: number, tooLarge: () => HttpError): Promise<Uint8Array> {

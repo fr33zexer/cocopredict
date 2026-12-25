@@ -14,7 +14,7 @@ async function rest(path: string, init: RequestInit & { headers?: Record<string,
 }
 
 describe("schema app is not exposed through the Supabase Data API (PostgREST)", () => {
-  for (const table of ["datasets", "observations", "model_runs", "predictions", "data_events"]) {
+  for (const table of ["datasets", "observations", "model_runs", "predictions", "data_events", "rate_limits"]) {
     it(`GET ${table} with Accept-Profile: app is refused`, async () => {
       const r = await rest(`${table}?select=*`, { headers: { "Accept-Profile": "app" } });
       expect(r.status).toBe(406);

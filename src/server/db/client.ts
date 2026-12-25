@@ -1,5 +1,6 @@
 import "server-only";
 import postgres from "postgres";
+import { runRead } from "./retry";
 
 type Sql = ReturnType<typeof postgres>;
 
@@ -26,9 +27,24 @@ export function getSql(): Sql {
       max_pipeline: 1,
       ssl: "require",
       idle_timeout: 20,
-      connect_timeout: 15,
+      connect_timeout: 10,
       onnotice: () => {},
     });
   }
   return globalForSql.__cocoSql;
+}
+
+/**
+ * Drops the current client so the next query opens a new connection. The old one gets time to
+ * finish what is already running (the role's statement_timeout is 30 s).
+ */
+function reconnect(): void {
+  const old = globalForSql.__cocoSql;
+  globalForSql.__cocoSql = undefined;
+  void old?.end({ timeout: 30 }).catch(() => {});
+}
+
+/** For idempotent SELECTs only: deadline plus one retry on a connection failure. */
+export function read<T>(query: (sql: Sql) => PromiseLike<T>): Promise<T> {
+  return runRead(() => query(getSql()), reconnect);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { getSql } from "../db/client";
+import { read } from "../db/client";
 import type { Viewer } from "../auth/viewer";
 import { analyze, type AnalyticsResult } from "@/lib/data/stats";
 import { toCsv } from "@/lib/data/csv";
@@ -40,16 +40,15 @@ export async function listDataEvents(
   const dataset = await resolveDataset(viewer, ref);
   if (!dataset) return null;
   const q = eventsQuerySchema.parse(query);
-  const sql = getSql();
-  const rows = await sql<
+  const rows = await read((sql) => sql<
     { id: string; revision: number; event_type: string; reason: string | null; change_summary_json: Record<string, unknown>; created_at: Date; total: number }[]
   >`select id, revision, event_type, reason, change_summary_json, created_at, (count(*) over())::int as total
     from app.data_events where dataset_id = ${dataset.id}::uuid
     order by created_at desc, revision desc, id
-    limit ${q.limit} offset ${q.offset}`;
+    limit ${q.limit} offset ${q.offset}`);
   let total = rows[0]?.total;
   if (total === undefined) {
-    const [c] = await sql<{ n: number }[]>`select count(*)::int as n from app.data_events where dataset_id = ${dataset.id}::uuid`;
+    const [c] = await read((sql) => sql<{ n: number }[]>`select count(*)::int as n from app.data_events where dataset_id = ${dataset.id}::uuid`);
     total = c!.n;
   }
   return {
@@ -80,12 +79,11 @@ export type DatasetAnalytics = {
 export async function getAnalytics(viewer: Viewer, ref: DatasetRef): Promise<DatasetAnalytics | null> {
   const dataset = await resolveDataset(viewer, ref);
   if (!dataset) return null;
-  const sql = getSql();
   // One query: included rows feed the statistics, excluded rows are only counted.
-  const rows = await sql<{ id: string; observation_code: string; row_status: string; age: number; area: number; production: number }[]>`
+  const rows = await read((sql) => sql<{ id: string; observation_code: string; row_status: string; age: number; area: number; production: number }[]>`
     select id, observation_code, row_status, tree_age_years::float8 as age, area_ha::float8 as area, production::float8 as production
     from app.observations where dataset_id = ${dataset.id}::uuid and row_status in ('included', 'excluded')
-    order by observation_code`;
+    order by observation_code`);
   const included = rows.filter((r) => r.row_status === "included");
   const x = { n: rows.length - included.length };
   const result = analyze(included.map((r) => ({ id: r.id, code: r.observation_code, age: r.age, area: r.area, production: r.production })));
@@ -143,8 +141,7 @@ export async function exportDataset(
 ): Promise<{ filename: string; csv: string } | null> {
   const detail = await getDatasetDetail(viewer, ref);
   if (!detail) return null;
-  const sql = getSql();
-  const rows = await sql<
+  const rows = await read((sql) => sql<
     {
       observation_code: string;
       period_key: string;
@@ -164,7 +161,7 @@ export async function exportDataset(
            created_at, updated_at
     from app.observations
     where dataset_id = ${detail.id}::uuid and (${scope === "all"} or row_status = 'included')
-    order by observation_code, period_key`;
+    order by observation_code, period_key`);
 
   const base = (r: (typeof rows)[number]) => [
     r.observation_code,

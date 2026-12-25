@@ -46,6 +46,8 @@ export async function cleanupTestData(owner: Sql): Promise<void> {
       delete from app.observations where dataset_id in (select id from app.datasets where slug like 'test-%');
       delete from app.model_runs   where dataset_id in (select id from app.datasets where slug like 'test-%');
       delete from app.datasets     where slug like 'test-%';
+      -- DEV only: request counters are disposable and would otherwise carry over between runs.
+      delete from app.rate_limits;
       alter table app.observations enable trigger observations_guard_delete;
       alter table app.model_runs   enable trigger model_runs_immutable;
       alter table app.predictions  enable trigger predictions_immutable;

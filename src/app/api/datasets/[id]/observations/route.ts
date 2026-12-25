@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getViewer } from "@/server/auth/viewer";
+import { enforceRateLimit } from "@/server/http/rate-limit";
 import { HttpError } from "@/server/http/errors";
 import { readMutationJson, searchParamsObject } from "@/server/http/request";
 import { errorResponse } from "@/server/http/respond";
@@ -13,6 +14,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(request: Request, ctx: Ctx) {
   try {
     const { id } = await ctx.params;
+    await enforceRateLimit(request.headers, "read");
     const viewer = await getViewer();
     const page = await listObservations(viewer, id, searchParamsObject(request));
     if (!page) throw new HttpError(404, "NOT_FOUND", "Dataset tidak ditemukan.");

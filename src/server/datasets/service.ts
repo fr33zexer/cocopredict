@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { getSql } from "../db/client";
+import { getSql, read } from "../db/client";
 import { requireAdmin, type Viewer } from "../auth/viewer";
 import { HttpError } from "../http/errors";
 import {
@@ -90,12 +90,8 @@ function toSummary(r: Row): DatasetSummary {
 const isAdminViewer = (v: Viewer) => v.kind === "user" && v.isAdmin;
 
 export async function listAccessibleDatasets(viewer: Viewer): Promise<DatasetSummary[]> {
-  const sql = getSql();
-  const rows = isAdminViewer(viewer)
-    ? await sql.unsafe<Row[]>(`select ${COLUMNS} from app.datasets order by created_at, slug`)
-    : await sql.unsafe<Row[]>(
-        `select ${COLUMNS} from app.datasets where visibility = 'public' order by created_at, slug`,
-      );
+  const where = isAdminViewer(viewer) ? "" : "where visibility = 'public'";
+  const rows = await read((sql) => sql.unsafe<Row[]>(`select ${COLUMNS} from app.datasets ${where} order by created_at, slug`));
   return rows.map(toSummary);
 }
 
@@ -103,14 +99,13 @@ export async function listAccessibleDatasets(viewer: Viewer): Promise<DatasetSum
 export async function getAccessibleDataset(viewer: Viewer, idOrSlug: string): Promise<DatasetSummary | null> {
   const byId = UUID_RE.test(idOrSlug);
   if (!byId && !SLUG_RE.test(idOrSlug)) return null;
-  const sql = getSql();
   const admin = isAdminViewer(viewer);
-  const rows = await sql.unsafe<Row[]>(
+  const rows = await read((sql) => sql.unsafe<Row[]>(
     `select ${COLUMNS} from app.datasets
      where ${byId ? "id = $1::uuid" : "slug = $1"} ${admin ? "" : "and visibility = 'public'"}
      limit 1`,
     [idOrSlug],
-  );
+  ));
   const row = rows[0];
   return row ? toSummary(row) : null;
 }
@@ -187,9 +182,8 @@ export type DatasetDetail = DatasetSummary & {
 export async function getDatasetDetail(viewer: Viewer, ref: DatasetRef): Promise<DatasetDetail | null> {
   const summary = await resolveDataset(viewer, ref);
   if (!summary) return null;
-  const sql = getSql();
   // One round trip: metadata plus the three row counts.
-  const [m] = await sql<
+  const [m] = await read((sql) => sql<
     {
       quality_notes: string | null;
       observation_level: string | null;
@@ -210,7 +204,7 @@ export async function getDatasetDetail(viewer: Viewer, ref: DatasetRef): Promise
            count(o.id) filter (where o.row_status = 'archived')::int as archived
     from app.datasets d left join app.observations o on o.dataset_id = d.id
     where d.id = ${summary.id}::uuid
-    group by d.id`;
+    group by d.id`);
   const c = m!;
   return {
     ...summary,

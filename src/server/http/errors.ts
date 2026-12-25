@@ -13,6 +13,16 @@ export class HttpError extends Error {
   }
 }
 
+export class RateLimitError extends HttpError {
+  readonly retryAfterSeconds: number;
+  constructor(retryAfterSeconds: number) {
+    const wait = retryAfterSeconds > 90 ? `${Math.ceil(retryAfterSeconds / 60)} menit` : `${retryAfterSeconds} detik`;
+    super(429, "RATE_LIMITED", `Terlalu banyak permintaan. Coba lagi dalam ${wait}.`);
+    this.name = "RateLimitError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 export class AuthError extends HttpError {
   constructor(status: 401 | 403, code: "UNAUTHENTICATED" | "FORBIDDEN", message: string) {
     super(status, code, message);

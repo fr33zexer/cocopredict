@@ -6,7 +6,7 @@ import {
   type Coefficients, type Contributions, type FeatureRanges, type ScenarioInput, type Warning,
 } from "@/lib/prediction";
 import { requireAdmin, type Viewer } from "../auth/viewer";
-import { getSql } from "../db/client";
+import { getSql, read } from "../db/client";
 import { expectedRevisionSchema, lockDataset, notFound, UUID_RE } from "../datasets/internal";
 import { getAccessibleDataset, type DatasetSummary } from "../datasets/service";
 import { HttpError } from "../http/errors";
@@ -102,12 +102,12 @@ function calculate(
 
 /** Active run and current revision in ONE statement, so both describe the same instant. */
 async function activeRun(datasetId: string): Promise<(RunRow & { currentRevision: number }) | undefined> {
-  const [row] = await getSql()<(RunRow & { currentRevision: number })[]>`
+  const [row] = await read((sql) => sql<(RunRow & { currentRevision: number })[]>`
     select r.id, r.run_version as version, r.dataset_revision as revision, d.revision as "currentRevision",
            r.coefficients_json as coefficients, r.feature_ranges_json as ranges, r.created_at as "trainedAt",
            r.snapshot_json->>'productionUnit' as "productionUnit", r.snapshot_json->>'areaUnit' as "areaUnit"
     from app.datasets d join app.model_runs r on r.dataset_id = d.id and r.id = d.active_model_run_id
-    where d.id = ${datasetId}::uuid`;
+    where d.id = ${datasetId}::uuid`);
   return row;
 }
 
@@ -187,9 +187,8 @@ export type HistoryItem = {
 export async function listPredictions(page?: unknown) {
   await requireAdmin();
   const current = pageSchema.parse(page ?? 1);
-  const sql = getSql();
-  const [count] = await sql<{ total: number }[]>`select count(*)::int as total from app.predictions`;
-  const rows = await sql<(Omit<HistoryItem, "treeAgeYears" | "areaHa" | "predictedProduction"> & {
+  const [count] = await read((sql) => sql<{ total: number }[]>`select count(*)::int as total from app.predictions`);
+  const rows = await read((sql) => sql<(Omit<HistoryItem, "treeAgeYears" | "areaHa" | "predictedProduction"> & {
     treeAgeYears: string; areaHa: string; predictedProduction: string;
   })[]>`
     select p.id, p.created_at as "createdAt", d.name as "datasetName", p.model_run_id as "modelRunId",
@@ -201,7 +200,7 @@ export async function listPredictions(page?: unknown) {
     join app.model_runs r on r.id = p.model_run_id
     join app.datasets d on d.id = p.dataset_id
     order by p.created_at desc, p.id
-    limit ${HISTORY_PAGE_SIZE} offset ${(current - 1) * HISTORY_PAGE_SIZE}`;
+    limit ${HISTORY_PAGE_SIZE} offset ${(current - 1) * HISTORY_PAGE_SIZE}`);
   const items: HistoryItem[] = rows.map(row => ({
     ...row,
     treeAgeYears: Number(row.treeAgeYears),

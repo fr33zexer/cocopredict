@@ -115,10 +115,10 @@ describe("privileges: Data API roles have no access to schema app", () => {
     expect(rows).toEqual([]);
   });
 
-  it("explicit has_table_privilege(anon/authenticated) = false on the five tables", async () => {
+  it("explicit has_table_privilege(anon/authenticated) = false on every data table", async () => {
     const out: Record<string, boolean> = {};
     for (const role of ["anon", "authenticated"]) {
-      for (const t of ["datasets", "observations", "model_runs", "predictions", "data_events"]) {
+      for (const t of ["datasets", "observations", "model_runs", "predictions", "data_events", "rate_limits"]) {
         const [r] = await owner<{ ok: boolean }[]>`
           select has_table_privilege(${role}, ${"app." + t}, 'SELECT, INSERT, UPDATE, DELETE') as ok`;
         out[`${role}.${t}`] = r!.ok;
@@ -128,12 +128,12 @@ describe("privileges: Data API roles have no access to schema app", () => {
     console.log("has_table_privilege(anon/authenticated, app.*) =", JSON.stringify(out));
   });
 
-  it("row level security is enabled on all five tables", async () => {
+  it("row level security is enabled on all six tables", async () => {
     const rows = await owner<{ relname: string; relrowsecurity: boolean }[]>`
       select c.relname, c.relrowsecurity from pg_class c
       join pg_namespace ns on ns.oid = c.relnamespace and ns.nspname = 'app'
-      where c.relname in ('datasets','observations','model_runs','predictions','data_events')`;
-    expect(rows.length).toBe(5);
+      where c.relname in ('datasets','observations','model_runs','predictions','data_events','rate_limits')`;
+    expect(rows.length).toBe(6);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 
@@ -156,6 +156,9 @@ describe("privileges: Data API roles have no access to schema app", () => {
     for (const t of ["model_runs", "predictions", "data_events"]) {
       expect(await priv(t, "UPDATE")).toBe(false);
     }
+    // Disposable counters are the one exception: old windows are deleted.
+    expect(await priv("rate_limits", "DELETE")).toBe(true);
+    expect(await priv("rate_limits", "TRUNCATE")).toBe(false);
     await expectPgError(rt`delete from app.datasets where slug = 'test-nonexistent'`, "42501");
     await expectPgError(rt`create table public.should_not_exist (id int)`, "42501");
   });

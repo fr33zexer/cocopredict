@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getViewer } from "@/server/auth/viewer";
 import { getDatasetDetail, updateDatasetMetadata } from "@/server/datasets/service";
+import { enforceRateLimit } from "@/server/http/rate-limit";
 import { HttpError } from "@/server/http/errors";
 import { readMutationJson } from "@/server/http/request";
 import { errorResponse } from "@/server/http/respond";
@@ -9,8 +10,9 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_request: Request, ctx: Ctx) {
+export async function GET(request: Request, ctx: Ctx) {
   try {
+    await enforceRateLimit(request.headers, "read");
     const { id } = await ctx.params;
     const viewer = await getViewer();
     const dataset = await getDatasetDetail(viewer, id);

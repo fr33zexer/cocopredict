@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { getSql } from "../db/client";
+import { getSql, read } from "../db/client";
 import { requireAdmin } from "../auth/viewer";
 import { HttpError } from "../http/errors";
 import {
@@ -77,14 +77,13 @@ export async function previewImport(datasetId: string, bytes: Uint8Array): Promi
   await requireAdmin(); // must stay the first statement
   const csv = decodeUpload(bytes);
   if (!UUID_RE.test(datasetId)) throw notFound();
-  const sql = getSql();
-  const [d] = await sql<DefRow[]>`
+  const [d] = await read((sql) => sql<DefRow[]>`
     select id, mode, revision, production_unit, area_unit, period_key, archived_at
-    from app.datasets where id = ${datasetId}::uuid`;
+    from app.datasets where id = ${datasetId}::uuid`);
   if (!d) throw notFound();
   if (d.archived_at) throw new HttpError(409, "DATASET_ARCHIVED", "Dataset sudah diarsipkan dan tidak bisa diubah.");
   requireUserDataset({ ...d, archived_at: null });
-  const existing = await loadExisting(sql, d.id);
+  const existing = await read((sql) => loadExisting(sql, d.id));
   const report = validateImport({
     csv,
     dataset: { productionUnit: d.production_unit, areaUnit: d.area_unit, periodKey: d.period_key },

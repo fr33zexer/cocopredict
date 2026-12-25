@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { requireAdmin, type Viewer } from "../auth/viewer";
-import { getSql } from "../db/client";
+import { getSql, read } from "../db/client";
 import { expectedRevisionSchema, lockDataset, notFound, UUID_RE, type Tx } from "../datasets/internal";
 import { getAccessibleDataset } from "../datasets/service";
 import { HttpError } from "../http/errors";
@@ -30,11 +30,40 @@ async function capture(tx: Tx, id: string, revision: number): Promise<Snapshot> 
   };
 }
 
-export async function trainModel(datasetId: string, input: unknown) {
+/** Set by requestTraining. Without it, every call records a new run. */
+type DuplicateGuard = { confirmRetrain: boolean };
+
+/**
+ * Must run in the insert transaction, after the dataset row lock. A run numbered above `since` was
+ * stored while this request was computing, so two parallel requests can never both insert.
+ */
+async function refuseDuplicate(tx: Tx, datasetId: string, hash: string, since: number, guard: DuplicateGuard) {
+  const [same] = await tx<{ id: string; version: number; status: "failed" | "succeeded" }[]>`
+    select r.id, r.run_version as version, r.status
+    from app.model_runs r join app.datasets d on d.id = r.dataset_id
+    where r.dataset_id = ${datasetId} and r.snapshot_sha256 = ${hash}
+      and (r.run_version > ${since} or (${!guard.confirmRetrain} and r.status = 'succeeded'))
+    order by (r.status = 'succeeded') desc, coalesce(r.id = d.active_model_run_id, false) desc, r.run_version desc
+    limit 1`;
+  if (!same) return;
+  const details = { runId: same.id, version: same.version };
+  if (same.status === "succeeded") {
+    throw new HttpError(409, "MODEL_EXISTS", `Model untuk data ini sudah ada (v${same.version}).`, details);
+  }
+  throw new HttpError(409, "TRAINING_DUPLICATE",
+    `Pelatihan yang sama baru saja dijalankan dan gagal (v${same.version}). Periksa daftar versi.`, details);
+}
+
+export async function trainModel(datasetId: string, input: unknown, guard?: DuplicateGuard) {
   const admin = await requireAdmin();
   const { expectedRevision } = revisionInput.parse(input);
   const sql = getSql();
-  const snapshot = await sql.begin(tx => capture(tx, datasetId, expectedRevision));
+  const { snapshot, since } = await sql.begin(async tx => {
+    const snapshot = await capture(tx, datasetId, expectedRevision); // takes the dataset row lock
+    const [latest] = await tx<{ version: number }[]>`
+      select coalesce(max(run_version), 0)::int as version from app.model_runs where dataset_id = ${datasetId}`;
+    return { snapshot, since: latest!.version };
+  });
   const hash = snapshotHash(snapshot);
   let result: Evaluation | null = null;
   let failure: string | null = null;
@@ -51,6 +80,7 @@ export async function trainModel(datasetId: string, input: unknown) {
   // instances. A newer revision may now exist: preserve this run for review anyway.
   return sql.begin(async tx => {
     await tx`select id from app.datasets where id = ${datasetId} for update`;
+    if (guard) await refuseDuplicate(tx, datasetId, hash, since, guard);
     const [run] = await tx<{ id: string; version: number; status: "failed" | "succeeded" }[]>`
       insert into app.model_runs (
         dataset_id, dataset_revision, run_version, status, implementation_version, created_by,
@@ -75,27 +105,13 @@ const trainingRequest = z.strictObject({
 });
 
 /**
- * Guard in front of trainModel: identical data gives an identical model, so a repeat needs an
- * explicit confirmation. Training itself is unchanged.
+ * Training as requested over HTTP: identical data gives an identical model, so a repeat needs an
+ * explicit confirmation, and parallel requests for the same data store one run.
  */
 export async function requestTraining(datasetId: string, input: unknown) {
   await requireAdmin(); // must stay the first statement
   const { expectedRevision, confirmRetrain } = trainingRequest.parse(input);
-  if (!confirmRetrain) {
-    const sql = getSql();
-    const snapshot = await sql.begin(tx => capture(tx, datasetId, expectedRevision));
-    const [same] = await sql<{ id: string; version: number }[]>`
-      select r.id, r.run_version as version
-      from app.model_runs r join app.datasets d on d.id = r.dataset_id
-      where r.dataset_id = ${datasetId} and r.status = 'succeeded' and r.snapshot_sha256 = ${snapshotHash(snapshot)}
-      order by coalesce(r.id = d.active_model_run_id, false) desc, r.run_version desc
-      limit 1`;
-    if (same) {
-      throw new HttpError(409, "MODEL_EXISTS", `Model untuk data ini sudah ada (v${same.version}).`,
-        { runId: same.id, version: same.version });
-    }
-  }
-  return trainModel(datasetId, { expectedRevision });
+  return trainModel(datasetId, { expectedRevision }, { confirmRetrain });
 }
 
 export async function activateModel(datasetId: string, runId: string, input: unknown) {
@@ -132,22 +148,21 @@ export type Run = {
 export async function studio(viewer: Viewer, dataset: string, runId?: string) {
   const d = await getAccessibleDataset(viewer, dataset);
   if (!d || (runId && !UUID_RE.test(runId))) throw notFound();
-  const sql = getSql();
-  const runs = await sql<Run[]>`
+  const runs = await read((sql) => sql<Run[]>`
     select r.id, r.dataset_revision as revision, r.run_version as version, r.status,
            coalesce(r.n_observations, 0) as count, r.snapshot_sha256 as hash,
            r.failure_code as failure, r.created_at as created,
            coalesce(d.active_model_run_id = r.id, false) as active, d.revision > r.dataset_revision as stale
     from app.datasets d join app.model_runs r on d.id = r.dataset_id
-    where d.id = ${d.id} order by r.run_version desc`;
+    where d.id = ${d.id} order by r.run_version desc`);
   const selected = runId ? runs.find(r => r.id === runId) : runs.find(r => r.active) ?? runs[0];
   if (runId && !selected) throw notFound();
   let result: Evaluation | null = null;
   if (selected?.status === "succeeded") {
-    const [details] = await sql<Evaluation[]>`
+    const [details] = await read((sql) => sql<Evaluation[]>`
       select coefficients_json as coefficients, feature_ranges_json as ranges, metrics_json as metrics,
              oof_predictions_json as oof, diagnostics_json as diagnostics
-      from app.model_runs where dataset_id = ${d.id} and id = ${selected.id}`;
+      from app.model_runs where dataset_id = ${d.id} and id = ${selected.id}`);
     result = details!;
   }
   return { dataset: d, runs: [...runs], selected: selected ?? null, result };

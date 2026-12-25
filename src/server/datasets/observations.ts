@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { getSql } from "../db/client";
+import { getSql, read } from "../db/client";
 import { requireAdmin, type Viewer } from "../auth/viewer";
 import { HttpError } from "../http/errors";
 import { resolveDataset, type DatasetRef } from "./service";
@@ -126,19 +126,18 @@ export async function listObservations(viewer: Viewer, ref: DatasetRef, query: L
     params.push(`%${f.q.replace(/[\\%_]/g, "\\$&")}%`);
     where.push(`observation_code ilike $${params.length}`);
   }
-  const sql = getSql();
   const clause = where.join(" and ");
   // Sort column and direction come from a closed whitelist; the code tiebreaker keeps pages stable.
   // The total comes from a window count in the same query; it is only missing when the page is past the end.
-  const items = await sql.unsafe<(ObsRow & { total: number })[]>(
+  const items = await read((sql) => sql.unsafe<(ObsRow & { total: number })[]>(
     `select ${OBS_COLUMNS}, (count(*) over())::int as total from app.observations where ${clause}
      order by app.observations.${SORTS[f.sort]} ${f.dir === "desc" ? "desc" : "asc"}, app.observations.observation_code asc
      limit ${f.limit} offset ${f.offset}`,
     params as never[],
-  );
+  ));
   let total = items[0]?.total;
   if (total === undefined) {
-    const [c] = await sql.unsafe<{ n: number }[]>(`select count(*)::int as n from app.observations where ${clause}`, params as never[]);
+    const [c] = await read((sql) => sql.unsafe<{ n: number }[]>(`select count(*)::int as n from app.observations where ${clause}`, params as never[]));
     total = c!.n;
   }
   return { items: items.map(toObservation), total, limit: f.limit, offset: f.offset };
