@@ -34,7 +34,7 @@ function Plot({ data, residual, highlight }: { data: Evaluation["oof"]; residual
           return (
             <circle key={p.code} cx={x(p.actual)} cy={y(value)} r={p.code === highlight ? 6 : 4.5}
               fill={p.code === highlight ? "#9a3b2b" : "#173d32"} stroke="white" strokeWidth="1" opacity="0.87">
-              <title>{p.code} · {number(p.actual)} / {number(value)}</title>
+              <title>{`${p.code} · ${number(p.actual)} / ${number(value)}`}</title>
             </circle>
           );
         })}
