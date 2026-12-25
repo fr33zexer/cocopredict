@@ -1,8 +1,7 @@
 import path from "node:path";
-import { expect, test } from "@playwright/test";
 import { cleanupTestData, countTestRows, ownerSql, testSlug } from "../integration/helpers/db";
 import { modelCsv, unit } from "../integration/helpers/model-data";
-import { expectNoSidewaysScroll, signIn } from "./helpers";
+import { expect, test, expectNoSidewaysScroll, signIn } from "./helpers";
 
 test("guest reviews demo, admin trains and activates a private version", async ({ page, request, baseURL }) => {
   const owner = await ownerSql();

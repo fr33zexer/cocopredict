@@ -1,8 +1,8 @@
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { cleanupTestData, countTestRows, ownerSql, testSlug } from "../integration/helpers/db";
 import { modelCsv, unit } from "../integration/helpers/model-data";
-import { expectNoSidewaysScroll, signIn } from "./helpers";
+import { expect, test, expectNoSidewaysScroll, signIn } from "./helpers";
 
 async function shot(page: Page, name: string) {
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {

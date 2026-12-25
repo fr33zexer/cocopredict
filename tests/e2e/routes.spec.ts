@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { expectNoSidewaysScroll, signIn } from "./helpers";
+import { type Locator, type Page } from "@playwright/test";
+import { expect, test, expectNoSidewaysScroll, signIn } from "./helpers";
 
 const PHONE = { width: 390, height: 844 };
 

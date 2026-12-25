@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { cleanupTestData, ownerSql, testSlug, type Sql } from "../integration/helpers/db";
-import { expectNoSidewaysScroll, signIn } from "./helpers";
+import { expect, test, expectNoSidewaysScroll, signIn } from "./helpers";
 
 const email = process.env.TEST_ADMIN_EMAIL;
 const password = process.env.TEST_ADMIN_PASSWORD;

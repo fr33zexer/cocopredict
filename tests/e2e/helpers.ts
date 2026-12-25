@@ -1,6 +1,20 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 import { requireEnv, testSlug } from "../integration/helpers/db";
 import { modelCsv, unit } from "../integration/helpers/model-data";
+
+/** Every spec fails on a Content-Security-Policy violation or an uncaught error in the browser. */
+export const test = base.extend<{ browserProblems: string[] }>({
+  browserProblems: [async ({ context }, use) => {
+    const problems: string[] = [];
+    context.on("console", (m) => {
+      if (/content security policy/i.test(m.text())) problems.push(m.text());
+    });
+    context.on("weberror", (e) => problems.push(`${e.page()?.url() ?? "?"} ${e.error().message}`));
+    await use(problems);
+    expect(problems, "CSP violations and uncaught browser errors").toEqual([]);
+  }, { auto: true }],
+});
+export { expect };
 
 /** The page must never be wider than the screen. */
 export async function expectNoSidewaysScroll(page: Page) {

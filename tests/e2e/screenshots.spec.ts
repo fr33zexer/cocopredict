@@ -1,7 +1,7 @@
 import path from "node:path";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import { cleanupTestData, countTestRows, ownerSql } from "../integration/helpers/db";
-import { createTrainedDataset, expectNoSidewaysScroll, signIn } from "./helpers";
+import { expect, test, createTrainedDataset, expectNoSidewaysScroll, signIn } from "./helpers";
 
 // Run with: SCREENSHOTS=1 npx playwright test screenshots
 const out = path.resolve(__dirname, "../../_ai/reports/screens/exec05");
