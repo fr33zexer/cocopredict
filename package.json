@@ -2,7 +2,7 @@
   "name": "cocopredict",
   "version": "0.1.0",
   "private": true,
-  "description": "CocoPredict: prediksi produksi kelapa (regresi linear berganda, OLS). Mini project RPL.",
+  "description": "CocoPredict: prediksi produksi kelapa (regresi linear, OLS). Mini project RPL.",
   "engines": {
     "node": ">=22.12"
   },
