@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
   },
+  // Fixed security headers. Content-Security-Policy needs a per-request nonce: see src/proxy.ts.
   async headers() {
     return [
       {
@@ -30,7 +31,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
           },
         ],
       },
