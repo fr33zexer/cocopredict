@@ -13,6 +13,8 @@ export type PredictionDisplay = {
   stale: boolean;
   extrapolated: boolean;
   breakdown?: { intercept: number; ageTerm: number; areaTerm: number };
+  /** Readable equation shown under the number. */
+  equation?: string;
 };
 
 /**
@@ -60,20 +62,27 @@ export function ResultCard({
         </p>
       )}
 
-      {result.breakdown && (
-        <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-t border-charcoal/10 pt-3 text-sm tnum">
-          <dt className="text-muted">Intersep</dt>
-          <dd>{formatNumber(result.breakdown.intercept, 2)}</dd>
-          <dt className="text-muted">Kontribusi umur</dt>
-          <dd>{formatNumber(result.breakdown.ageTerm, 2)}</dd>
-          <dt className="text-muted">Kontribusi luas</dt>
-          <dd>{formatNumber(result.breakdown.areaTerm, 2)}</dd>
-        </dl>
-      )}
+      {result.equation && <p className="mt-3 text-sm leading-relaxed tnum wrap-anywhere">{result.equation}</p>}
 
       <p className="mt-4 text-xs text-muted">
         {result.datasetLabel} · {result.modelLabel}
       </p>
+
+      {result.breakdown && (
+        <details className="mt-3 border-t border-charcoal/10 pt-3 text-sm">
+          <summary className="cursor-pointer text-muted">Detail teknis</summary>
+          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 tnum">
+            <dt className="text-muted">Intersep</dt>
+            <dd>{formatNumber(result.breakdown.intercept, 3)}</dd>
+            <dt className="text-muted">Kontribusi umur</dt>
+            <dd>{formatNumber(result.breakdown.ageTerm, 3)}</dd>
+            <dt className="text-muted">Kontribusi luas</dt>
+            <dd>{formatNumber(result.breakdown.areaTerm, 3)}</dd>
+            <dt className="text-muted">Jumlah</dt>
+            <dd>{formatNumber(result.value, 3)}</dd>
+          </dl>
+        </details>
+      )}
     </article>
   );
 }

@@ -25,9 +25,28 @@ export async function readCsvBody(request: Request): Promise<Uint8Array> {
   if (!/^text\/(csv|plain)(\s*;|$)/i.test(ct)) {
     throw new HttpError(415, "UNSUPPORTED_MEDIA_TYPE", "Content-Type harus text/csv.");
   }
-  const tooLarge = () => new HttpError(413, "FILE_TOO_LARGE", `Berkas melebihi batas ${MAX_IMPORT_BYTES / 1024 / 1024} MB.`);
+  return readCapped(request, MAX_IMPORT_BYTES,
+    () => new HttpError(413, "FILE_TOO_LARGE", `Berkas melebihi batas ${MAX_IMPORT_BYTES / 1024 / 1024} MB.`));
+}
+
+export const MAX_JSON_BYTES = 4096;
+
+/** readMutationJson for small request bodies: anything over MAX_JSON_BYTES is refused with 413. */
+export async function readSmallJson(request: Request): Promise<unknown> {
+  assertSameOrigin(request);
+  assertJsonContentType(request);
+  const bytes = await readCapped(request, MAX_JSON_BYTES,
+    () => new HttpError(413, "BODY_TOO_LARGE", "Isi permintaan terlalu besar."));
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+async function readCapped(request: Request, max: number, tooLarge: () => HttpError): Promise<Uint8Array> {
   const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > MAX_IMPORT_BYTES) throw tooLarge();
+  if (Number.isFinite(declared) && declared > max) throw tooLarge();
   if (!request.body) return new Uint8Array();
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -36,7 +55,7 @@ export async function readCsvBody(request: Request): Promise<Uint8Array> {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_IMPORT_BYTES) {
+    if (total > max) {
       await reader.cancel();
       throw tooLarge();
     }

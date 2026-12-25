@@ -11,6 +11,10 @@ export function formatNumber(value: number, digits = 2): string {
   return idNumber(digits).format(value).replace("\u2212", "-");
 }
 
+export function formatWib(date: Date): string {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(date) + " WIB";
+}
+
 export function formatInteger(value: number): string {
   return formatNumber(value, 0);
 }

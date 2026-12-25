@@ -56,6 +56,30 @@ export default async function MethodologyPage() {
         R² dari seluruh hasil observasi yang disisihkan. Pembanding memakai rata-rata produksi dan regresi luas saja.
       </p>
 
+      <h2 className={h2}>Cara prediksi dihitung</h2>
+      <p className={p}>
+        Server mengambil model aktif dari database, lalu menghitung: intersep + (koefisien umur × umur) + (koefisien luas × luas).
+        Hasilnya tidak dipotong ke nol. Membandingkan sampai tiga skenario selalu memakai model yang sama. Prediksi yang disimpan
+        admin tetap terikat pada versi model saat itu dan tidak pernah dipakai sebagai data latih.
+      </p>
+
+      <h2 className={h2}>Ekstrapolasi dan hasil negatif</h2>
+      <p className={p}>
+        Ekstrapolasi berarti umur atau luas yang Anda isi berada di luar rentang data latih. Aplikasi meminta konfirmasi dulu karena
+        hasilnya bisa meleset jauh. Input di dalam rentang pun belum tentu akurat, sebab kombinasi umur dan luasnya bisa saja jarang
+        ada di data.
+      </p>
+      <p className={p}>
+        Hasil negatif bisa muncul karena model berupa garis lurus yang tidak tahu bahwa produksi mustahil di bawah nol. Angkanya tetap
+        ditampilkan apa adanya sebagai tanda bahwa model tidak cocok untuk input tersebut.
+      </p>
+
+      <h2 className={h2}>Batas penggunaan</h2>
+      <p className={p}>
+        Aplikasi ini untuk belajar dan demonstrasi metode. Jangan memakai hasilnya untuk keputusan panen, pembelian lahan, atau
+        keputusan usaha nyata.
+      </p>
+
       <h2 className={h2}>Sumber data</h2>
       {demo ? (
         <>
