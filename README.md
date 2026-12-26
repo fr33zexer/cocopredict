@@ -113,8 +113,8 @@ Pengujian memakai _leave-one-out cross-validation_ (LOOCV): satu observasi disis
 ## Data
 
 - **Sumber:** Alghifari (2026), Lampiran 2, [repository Universitas Muhammadiyah Aceh](https://repository.unmuha.ac.id/id/eprint/3340/).
-- **Isi:** 26 observasi petani kelapa di Aceh Barat Daya: umur pohon, luas lahan, dan produksi setahun.
-- **Status:** **provisional**. Skala satuan luas lahan dan definisi produksi belum bisa dipastikan.
+- **Isi:** 26 observasi petani kelapa di Desa Ladang, Aceh Barat Daya: umur pohon, luas lahan, dan produksi setahun, dicatat persis seperti di sumber.
+- **Alasan pemilihan:** penelusuran repositori data terbuka tidak menemukan mikrodata lain yang memuat ketiga variabel tersebut. Keterbatasannya dibahas di bagian [Keterbatasan](#keterbatasan).
 
 Proses pembersihannya:
 
@@ -213,8 +213,9 @@ npm run bundle:check       # memastikan tidak ada secret di bundle browser
 
 ## Keterbatasan
 
-- Hanya untuk belajar dan demonstrasi, bukan dasar keputusan panen atau usaha.
-- Datanya sedikit, dari satu daerah, dan belum diuji pada kebun atau daerah lain.
+- Perkiraan berbasis data penelitian, bukan dasar keputusan panen atau usaha.
+- Sampelnya kecil (26 petani, satu desa) dan belum diuji pada kebun atau daerah lain. Tidak ada data uji terpisah, jadi evaluasi memakai LOOCV.
+- Satuan luas dan periode produksi di sumber belum sepenuhnya konsisten. Angka dipakai apa adanya tanpa konversi.
 - Varietas, perawatan, pupuk, dan curah hujan tidak ikut dihitung.
 - Koefisien umur yang negatif hanyalah pola pada data ini, bukan bukti sebab-akibat.
 - Garis lurus bisa menghasilkan angka negatif untuk kebun yang sangat kecil.

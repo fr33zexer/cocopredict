@@ -9,7 +9,8 @@ export type PredictionDisplay = {
   unit: string;
   modelLabel: string;
   datasetLabel: string;
-  provisional: boolean;
+  /** LOOCV MAE of the model that produced this value, in the same unit. */
+  typicalError?: number;
   stale: boolean;
   extrapolated: boolean;
   breakdown?: { intercept: number; ageTerm: number; areaTerm: number };
@@ -46,7 +47,6 @@ export function ResultCard({
       )}
     >
       <div className="mb-4 flex flex-wrap gap-2 empty:hidden">
-        {result.provisional && <StatusChip tone="provisional" />}
         {result.stale && <StatusChip tone="stale" />}
         {result.extrapolated && <StatusChip tone="extrapolation" />}
         {negative && <StatusChip tone="negative" />}
@@ -56,6 +56,11 @@ export function ResultCard({
       <p className={cn("mt-1 break-words font-display text-6xl leading-none", negative ? "text-clay" : "text-forest")}>
         {formatNumber(result.value, 2)} <span className="font-sans text-base font-medium">{result.unit}</span>
       </p>
+      {result.typicalError !== undefined && Number.isFinite(result.typicalError) && (
+        <p className="mt-2 text-xs text-muted">
+          {`Rata-rata meleset sekitar ${formatNumber(result.typicalError, 0)} ${result.unit}`}
+        </p>
+      )}
 
       {negative && (
         <p className="mt-3 text-sm text-clay">

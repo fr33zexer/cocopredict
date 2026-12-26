@@ -27,8 +27,8 @@ test("guest opens /data, then admin previews and commits a CSV import", async ({
   await page.goto("/data");
   await expect(page.getByRole("heading", { level: 1, name: "Catatan kebun." })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /Aceh Barat Daya/ })).toBeVisible();
-  await expect(page.getByText("Data provisional").first()).toBeVisible();
-  await expect(page.getByText("Data provisional")).toHaveCount(1); // stated once per page
+  await expect(page.getByText("Data provisional")).toHaveCount(0); // limitations live once, on Metodologi
+  await expect(page.getByRole("link", { name: "Tentang data ini" })).toHaveAttribute("href", "/metodologi#tentang-data");
   await expect(page.getByTestId("implied-yield-range")).toContainText(/17 sampai 154 ton\/ha\/tahun/);
   await expect(page.getByRole("heading", { name: "Angka ringkas" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Umur pohon dan hasil/ })).toBeVisible();

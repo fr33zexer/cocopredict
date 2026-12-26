@@ -46,6 +46,7 @@ export function Footer({ guest }: { guest: boolean }) {
       <div className="border-t border-ivory/20">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs sm:px-8">
           <p>Proyek Rekayasa Perangkat Lunak · Mohammad Haykhal Nasution · NIM 230170166</p>
+          <p className="text-ivory/75">Perkiraan berbasis data penelitian; bukan dasar keputusan panen.</p>
           {guest && <Link href="/masuk" className={link}>Masuk admin</Link>}
         </div>
       </div>

@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { PageBody, PageHeader } from "@/components/site/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ProvisionalNote } from "@/components/ui/provisional-note";
 import { StatusChip } from "@/components/ui/status-chip";
 import { displayName, formatNumber, formatWib } from "@/lib/format";
 import { unitLabel, type Warning } from "@/lib/prediction";
@@ -73,7 +72,8 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                     <span className="font-sans text-sm">{unitLabel(item.productionUnit)}</span>
                   </p>
                   <ul className="mt-2 flex flex-wrap gap-1 sm:justify-end" aria-label="Peringatan">
-                    {item.warnings.map((w, i) => (
+                    {/* Data limitations are described once on the Metodologi page, not per result. */}
+                    {item.warnings.filter(w => w.code !== "PROVISIONAL_DATA").map((w, i) => (
                       <li key={i}>
                         <StatusChip tone={w.code === "NEGATIVE_ESTIMATE" ? "negative" : w.code === "STALE_MODEL" ? "stale"
                           : w.code === "OUTSIDE_TRAINING_RANGE" ? "extrapolation" : "provisional"} label={warningText(w)} />
@@ -84,7 +84,6 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
               </li>
             ))}
           </ul>
-          {items.some(item => item.warnings.some(w => w.code === "PROVISIONAL_DATA")) && <ProvisionalNote className="mt-4" />}
           <nav aria-label="Halaman riwayat" className="mt-6 flex flex-wrap items-center gap-4 text-sm">
             {page > 1 && <Link className={buttonClass("secondary")} href={"/riwayat?page=" + (page - 1)}>Sebelumnya</Link>}
             <span className="text-muted">Halaman {page} dari {pages}</span>

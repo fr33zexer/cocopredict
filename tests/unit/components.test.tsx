@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ResultCard, type PredictionDisplay } from "@/components/ui/result-card";
 import { StaleBanner } from "@/components/ui/stale-banner";
 import { StatusChip } from "@/components/ui/status-chip";
-import { formatNumber } from "@/lib/format";
+import { explainedVariation, formatNumber } from "@/lib/format";
 
 // Synthetic fixture for isolated rendering tests only. It never reaches the app UI or the database.
 const FIXTURE: PredictionDisplay = {
@@ -13,7 +13,7 @@ const FIXTURE: PredictionDisplay = {
   unit: "kg/tahun (as reported)",
   modelLabel: "model uji v1",
   datasetLabel: "dataset uji",
-  provisional: true,
+  typicalError: 877.4,
   stale: true,
   extrapolated: true,
   breakdown: { intercept: -778.28, ageTerm: -324.05, areaTerm: 885.93 },
@@ -43,10 +43,21 @@ describe("status components", () => {
     expect(html).toContain("-216,4");
     expect(html).not.toMatch(/>0 </);
     expect(html).toContain("Estimasi matematis, tidak mungkin secara fisik");
-    expect(html).toContain("Data provisional");
+    expect(html).toContain("Rata-rata meleset sekitar 877 kg/tahun (as reported)");
+    expect(html).not.toContain("Data provisional");
     expect(html).toContain("Di luar rentang data latih");
     expect(html).toContain("Dibuat dari data lama");
     expect(html).toContain('data-negative="true"');
+  });
+
+  it("result card shows warnings only when their condition occurs", () => {
+    const plain = { ...FIXTURE, value: 1200, stale: false, extrapolated: false, typicalError: undefined };
+    const html = renderToStaticMarkup(<ResultCard result={plain} />);
+    expect(html).toContain('data-negative="false"');
+    expect(html).not.toContain("Estimasi matematis");
+    expect(html).not.toContain("Di luar rentang data latih");
+    expect(html).not.toContain("Dibuat dari data lama");
+    expect(html).not.toContain("Rata-rata meleset");
   });
 
   it("result card without a result is an empty state with no number", () => {
@@ -91,5 +102,11 @@ describe("number formatting", () => {
     expect(formatNumber(3291.30421029, 2)).toBe("3.291,3");
     expect(formatNumber(-216.40142597, 2)).toBe("-216,4");
     expect(formatNumber(Number.NaN)).toBe("tidak terdefinisi");
+  });
+
+  it("states the LOOCV R² as explained variation, and nothing when R² is not positive", () => {
+    expect(explainedVariation(0.87812)).toBe("Model menjelaskan sekitar 88% variasi produksi pada validasi silang (R² 0,878). ");
+    expect(explainedVariation(-0.2)).toBe("");
+    expect(explainedVariation(Number.NaN)).toBe("");
   });
 });

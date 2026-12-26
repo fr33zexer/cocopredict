@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { HomePrediction } from "@/components/predict/home-prediction";
-import { ProvisionalNote } from "@/components/ui/provisional-note";
 import { StaleBanner } from "@/components/ui/stale-banner";
-import { formatInteger, formatNumber } from "@/lib/format";
+import { explainedVariation, formatInteger, formatNumber } from "@/lib/format";
 import { unitLabel } from "@/lib/prediction";
 import { getViewer } from "@/server/auth/viewer";
 import { listAccessibleDatasets } from "@/server/datasets/service";
@@ -44,9 +43,10 @@ function questions(data: Data | null): Array<{ q: string; a: string }> {
       a: `Dari ${n ? n + " " : ""}catatan petani kelapa di Aceh Barat Daya yang dimuat dalam skripsi Alghifari (2026). Nama petani diganti kode, dan angkanya dipakai apa adanya.`,
     },
     {
-      q: "Seberapa akurat?",
+      q: "Seberapa tepat perkiraannya?",
       a: metrics
-        ? `Saat diuji pada data yang tidak ikut dilatih, perkiraannya rata-rata meleset sekitar ${formatNumber(metrics.main.mae, 0)} ${unit}.`
+        ? explainedVariation(metrics.main.r2)
+          + `Saat diuji pada data yang tidak ikut dilatih, perkiraannya rata-rata meleset sekitar ${formatNumber(metrics.main.mae, 0)} ${unit}.`
           + (metrics.area.mae < metrics.main.mae
             ? ` Pada data ini, model yang hanya memakai luas lahan sedikit lebih tepat (meleset ${formatNumber(metrics.area.mae, 0)} ${unit}).`
             : "")
@@ -56,7 +56,7 @@ function questions(data: Data | null): Array<{ q: string; a: string }> {
     {
       q: "Apa arti R²?",
       a: "R² menunjukkan seberapa jauh model lebih baik daripada sekadar menebak rata-rata. Nilai 1 berarti semua tebakan tepat, nilai 0 berarti tidak lebih baik."
-        + (metrics ? ` Model yang dipakai sekarang mencapai ${formatNumber(metrics.main.r2, 2)} pada data uji.` : " " + noModel),
+        + (metrics ? ` Model yang dipakai sekarang mencapai ${formatNumber(metrics.main.r2, 3)} pada validasi silang.` : " " + noModel),
     },
     age === undefined
       ? { q: "Apa arti koefisien umur?", a: noModel }
@@ -74,8 +74,8 @@ function questions(data: Data | null): Array<{ q: string; a: string }> {
       a: "Model menarik garis lurus dari data, dan garis itu tidak tahu bahwa hasil panen mustahil di bawah nol. Untuk sebagian kebun yang sangat kecil angkanya bisa negatif. Angka itu tetap ditampilkan dengan peringatan.",
     },
     {
-      q: "Apa maksud data provisional?",
-      a: "Satuan luas lahan dan arti angka produksinya belum bisa dipastikan dari sumbernya. Karena itu hasilnya hanya untuk demonstrasi, bukan dasar keputusan panen atau usaha.",
+      q: "Apa keterbatasan datanya?",
+      a: "Sampelnya kecil dan berasal dari satu desa. Satuan luas dan periode produksi di sumber belum sepenuhnya konsisten, dan tidak ada data uji terpisah. Rinciannya ada di halaman Metodologi.",
     },
   ];
 }
@@ -134,7 +134,6 @@ export default async function HomePage() {
             <StaleBanner datasetSlug={demo.slug} runRevision={model.run.revision} datasetRevision={demo.revision} isAdmin={data!.admin} />
           </div>
         )}
-        {demo?.qualityState === "provisional" && <ProvisionalNote className="mt-3" />}
       </div>
 
       <section aria-labelledby="tentang" className="mx-auto grid max-w-6xl gap-8 px-5 py-24 sm:px-8 md:grid-cols-2 md:gap-16">

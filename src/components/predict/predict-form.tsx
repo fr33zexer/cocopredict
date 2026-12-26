@@ -16,8 +16,10 @@ import { usePrediction } from "./use-prediction";
 const MAX = 3;
 type Row = { age: string; area: string };
 
-export function PredictForm({ datasetId, datasetName, datasetSlug, ranges, areaUnit, isAdmin, initial }: {
+export function PredictForm({ datasetId, datasetName, datasetSlug, ranges, areaUnit, isAdmin, initial, typicalError }: {
   datasetId: string;
+  /** LOOCV MAE of the active model; shown only on results computed by that same model. */
+  typicalError?: { runId: string; mae: number };
   datasetName: string;
   datasetSlug: string;
   ranges: FeatureRanges;
@@ -130,7 +132,7 @@ export function PredictForm({ datasetId, datasetName, datasetSlug, ranges, areaU
                 unit,
                 datasetLabel: datasetName,
                 modelLabel: "model versi " + data.runVersion + (data.results.length > 1 ? " · skenario " + (i + 1) : ""),
-                provisional: false, // stated once by the page
+                typicalError: typicalError?.runId === data.modelRunId ? typicalError.mae : undefined,
                 stale: data.stale,
                 extrapolated: r.warnings.some(w => w.code === "OUTSIDE_TRAINING_RANGE"),
                 equation: equationText(data.coefficients, r),

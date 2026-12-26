@@ -3,7 +3,6 @@ import { unstable_rethrow } from "next/navigation";
 import type { Metadata } from "next";
 import { PageBody, PageHeader } from "@/components/site/page-header";
 import { Disclosure } from "@/components/ui/disclosure";
-import { ProvisionalNote } from "@/components/ui/provisional-note";
 import { displayName, formatInteger } from "@/lib/format";
 import { getViewer } from "@/server/auth/viewer";
 import { listAccessibleDatasets, getDatasetDetail, type DatasetDetail } from "@/server/datasets/service";
@@ -18,6 +17,7 @@ const th = "px-3 py-3";
 const td = "px-3 py-2.5";
 const table = "overflow-x-auto border border-forest/20 bg-paper";
 const inline = "font-semibold text-forest underline underline-offset-4";
+const SOURCE_URL = "https://repository.unmuha.ac.id/id/eprint/3340/";
 
 async function load() {
   let demo: DatasetDetail | null = null;
@@ -48,9 +48,7 @@ export default async function MethodologyPage() {
         title={<>Cara kami <em>menghitung.</em></>}
         summary="Sebuah garis dicari dari catatan kebun, lalu dipakai untuk memperkirakan hasil kebun lain dari umur pohon dan luas lahannya."
         status={[demo ? `Data: ${displayName(demo.name)}` : "Data contoh tidak bisa dimuat"]}
-      >
-        <ProvisionalNote className="mt-3" />
-      </PageHeader>
+      />
 
       <div className="space-y-12">
         <section>
@@ -78,7 +76,7 @@ export default async function MethodologyPage() {
           <h2 className={h2}>Di luar data dan hasil negatif</h2>
           <p className={p}>
             Kalau umur atau luas yang kamu isi di luar rentang data latih, aplikasi minta konfirmasi dulu karena hasilnya bisa
-            meleset jauh. Input di dalam rentang pun belum tentu akurat.
+            meleset jauh. Input di dalam rentang pun belum tentu tepat.
           </p>
           <p className={p}>
             Hasil negatif bisa muncul karena garis lurus tidak tahu bahwa hasil panen mustahil di bawah nol. Angkanya tetap
@@ -86,40 +84,42 @@ export default async function MethodologyPage() {
           </p>
         </section>
 
-        <section>
-          <h2 className={h2}>Asal datanya</h2>
-          {demo ? (
-            <>
-              <p className={p}>
-                Ada <span className="tnum" data-testid="meth-count">{formatInteger(demo.counts.total)}</span> catatan petani kelapa,{" "}
-                {demo.counts.included === demo.counts.total
-                  ? "semuanya sedang dipakai"
-                  : <><span className="tnum">{formatInteger(demo.counts.included)}</span> di antaranya sedang dipakai</>}. Ini data sekunder,
-                bukan survei yang dilakukan proyek ini, dan nama petani sudah diganti kode.
-              </p>
-              <p className={p}>
-                Rujukan: {demo.sourceTitle ?? "-"}.{" "}
-                {demo.sourceUrl && (
-                  <a href={demo.sourceUrl} rel="noopener noreferrer" target="_blank" className={inline + " wrap-anywhere"}>
-                    Buka repositori
-                  </a>
-                )}
-              </p>
-            </>
-          ) : (
+        <section id="tentang-data" className="scroll-mt-24">
+          <h2 className={h2}>Tentang data</h2>
+          <p className={p}>
+            Model dilatih dengan data sekunder dari{" "}
+            {demo && <><span className="tnum" data-testid="meth-count">{formatInteger(demo.counts.total)}</span>{" "}</>}petani kelapa
+            di Desa Ladang, Aceh Barat Daya, yang dimuat dalam penelitian Alghifari (2026), Lampiran 2.{" "}
+            <a href={demo?.sourceUrl ?? SOURCE_URL} rel="noopener noreferrer" target="_blank" className={inline + " wrap-anywhere"}>
+              Repository Universitas Muhammadiyah Aceh
+            </a>
+            .
+          </p>
+          {demo && demo.counts.included !== demo.counts.total && (
             <p className={p}>
-              Data contoh belum dimuat atau database tidak terjangkau. Sumbernya Alghifari (2026), Lampiran 2, halaman PDF 110.
+              Saat ini <span className="tnum">{formatInteger(demo.counts.included)}</span> catatan dipakai; sisanya dikecualikan dengan
+              alasan tertulis di halaman Data.
             </p>
           )}
-          <p className={p}>Tabel asli dan dokumen PDF tidak dipublikasikan di sini.</p>
+          <p className={p}>
+            Umur pohon, luas lahan, dan produksi dicatat persis seperti di sumber, tanpa konversi atau pembulatan. Nama petani
+            diganti kode.
+          </p>
+          <p className={p}>
+            Data ini punya keterbatasan. Sampelnya kecil, dan satuan luas serta periode produksi di sumber belum sepenuhnya
+            konsisten. Tidak ada data uji terpisah, sehingga ketepatan model diukur dengan validasi silang leave-one-out.
+          </p>
+          <p className={p}>
+            Penelusuran repositori data terbuka tidak menemukan mikrodata lain yang memuat umur pohon, luas lahan, dan produksi
+            kelapa sekaligus.
+          </p>
         </section>
 
         <section>
           <h2 className={h2}>Batas pemakaian</h2>
           <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 leading-relaxed">
-            <li>Untuk belajar dan demonstrasi. Jangan dipakai memutuskan panen, pembelian lahan, atau usaha.</li>
-            <li>Satuan luas dan arti angka produksinya belum bisa dipastikan dari sumber.</li>
-            <li>Datanya sedikit, dari satu daerah, dan hanya melihat umur serta luas. Varietas, perawatan, dan curah hujan tidak ikut dihitung.</li>
+            <li>Hasilnya perkiraan untuk pembelajaran. Jangan dipakai memutuskan panen, pembelian lahan, atau usaha.</li>
+            <li>Model hanya melihat umur dan luas. Varietas, perawatan, dan curah hujan tidak ikut dihitung.</li>
             <li>Pola di data bukan bukti sebab-akibat.</li>
             <li>Kalau data berubah, model lama masih bisa dipakai dan diberi tanda sampai dilatih ulang.</li>
           </ul>

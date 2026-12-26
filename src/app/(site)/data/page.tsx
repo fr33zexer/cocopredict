@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import type { Metadata } from "next";
 import { AddObservationForm, CreateDatasetForm, DatasetActions } from "@/components/data/admin/dataset-admin";
@@ -11,7 +12,6 @@ import { PageBody, PageHeader } from "@/components/site/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ProvisionalNote } from "@/components/ui/provisional-note";
 import { displayName, formatInteger, formatNumber } from "@/lib/format";
 import { areaLabel, unitLabel } from "@/lib/prediction";
 import type { Variable } from "@/lib/data/stats";
@@ -132,7 +132,11 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
           detail.stale && "Data berubah sejak model dilatih",
           detail.archived && "Diarsipkan, hanya bisa dibaca",
         ]}>
-        {detail.qualityState === "provisional" && <ProvisionalNote className="mt-3" />}
+        {isDemo && (
+          <p className="mt-3 text-sm">
+            <Link href="/metodologi#tentang-data" className="font-semibold text-forest underline underline-offset-4">Tentang data ini</Link>
+          </p>
+        )}
       </PageHeader>
 
       <DatasetPicker label="Pilih data" options={datasets} current={detail.id} base="/data" />

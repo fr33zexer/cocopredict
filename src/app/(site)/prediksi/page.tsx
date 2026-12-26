@@ -5,7 +5,6 @@ import { PredictForm } from "@/components/predict/predict-form";
 import { PageBody, PageHeader } from "@/components/site/page-header";
 import { DatasetPicker } from "@/components/site/dataset-picker";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ProvisionalNote } from "@/components/ui/provisional-note";
 import { StaleBanner } from "@/components/ui/stale-banner";
 import { displayName, formatNumber } from "@/lib/format";
 import { parsePositive, unitLabel } from "@/lib/prediction";
@@ -54,9 +53,7 @@ export default async function PredictPage({ searchParams }: { searchParams: Prom
   return (
     <PageBody narrow>
       <PageHeader label="Prediksi" title={title} summary={summary}
-        status={[`Data: ${name}`, model ? `Model versi ${model.version}` : "Belum ada model yang dipakai"]}>
-        {d.qualityState === "provisional" && <ProvisionalNote className="mt-3" />}
-      </PageHeader>
+        status={[`Data: ${name}`, model ? `Model versi ${model.version}` : "Belum ada model yang dipakai"]} />
       <DatasetPicker label="Pilih data" options={options} current={d.id} base="/prediksi" />
       {!model ? (
         <EmptyState title="Belum ada model yang dipakai"
@@ -67,7 +64,8 @@ export default async function PredictPage({ searchParams }: { searchParams: Prom
           <StaleBanner datasetSlug={d.slug} runRevision={model.revision} datasetRevision={model.currentRevision} isAdmin={admin} />
           <PredictForm key={d.id + ":" + model.id} datasetId={d.id} datasetName={name} datasetSlug={d.slug}
             ranges={model.ranges} areaUnit={model.areaUnit} isAdmin={admin}
-            initial={{ age: prefill(query.umur), area: prefill(query.luas) }} />
+            initial={{ age: prefill(query.umur), area: prefill(query.luas) }}
+            typicalError={validated ? { runId: validated.run.id, mae: validated.result.metrics.main.mae } : undefined} />
           <p className="pt-4 text-sm text-muted">
             Penasaran cara menghitungnya? <Link href="/metodologi" className="font-semibold text-forest underline underline-offset-4">Baca metodologi</Link>.
           </p>

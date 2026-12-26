@@ -7,10 +7,9 @@ import { DatasetPicker } from "@/components/site/dataset-picker";
 import { PageBody, PageHeader } from "@/components/site/page-header";
 import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ProvisionalNote } from "@/components/ui/provisional-note";
 import { StaleBanner } from "@/components/ui/stale-banner";
 import { StatusChip } from "@/components/ui/status-chip";
-import { displayName, formatWib } from "@/lib/format";
+import { displayName, explainedVariation as explained, formatWib } from "@/lib/format";
 import { areaLabel, unitLabel } from "@/lib/prediction";
 import { getViewer } from "@/server/auth/viewer";
 import { listAccessibleDatasets } from "@/server/datasets/service";
@@ -87,15 +86,14 @@ export default async function ModelPage({ searchParams }: { searchParams: Promis
   const unit = unitLabel(d.productionUnit);
   // The summary always describes the version in use, even while another one is being viewed.
   const inUse = !active ? null : selected?.id === active.id ? result : (await studio(viewer, d.id, active.id)).result;
-  const summary = (inUse ? `Rata-rata perkiraan meleset sekitar ${Math.round(inUse.metrics.main.mae).toLocaleString("id-ID")} ${unit}. ` : "") + versionRule;
+  const summary = (inUse ? explained(inUse.metrics.main.r2)
+    + `Rata-rata perkiraan meleset sekitar ${Math.round(inUse.metrics.main.mae).toLocaleString("id-ID")} ${unit}. ` : "") + versionRule;
   const others = runs.filter(r => !r.active);
 
   return (
     <PageBody narrow>
       <PageHeader label="Model" title={title} summary={summary}
-        status={[`Data: ${displayName(d.name)}`, active ? `Versi ${active.version} dipakai` : "Belum ada versi yang dipakai", d.archived && "Diarsipkan"]}>
-        {d.qualityState === "provisional" && <ProvisionalNote className="mt-3" />}
-      </PageHeader>
+        status={[`Data: ${displayName(d.name)}`, active ? `Versi ${active.version} dipakai` : "Belum ada versi yang dipakai", d.archived && "Diarsipkan"]} />
       <DatasetPicker label="Pilih data" options={datasets} current={d.id} base="/model" />
       <div className="space-y-4">
         {active?.stale && <StaleBanner datasetSlug={d.slug} runRevision={active.revision} datasetRevision={d.revision} isAdmin={admin} />}

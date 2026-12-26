@@ -23,3 +23,9 @@ export function displayName(name: string): string {
 export function formatInteger(value: number): string {
   return formatNumber(value, 0);
 }
+
+/** One sentence on the LOOCV R² of the model in use; empty when R² is not a meaningful positive share. */
+export function explainedVariation(r2: number): string {
+  if (!Number.isFinite(r2) || r2 <= 0) return "";
+  return `Model menjelaskan sekitar ${formatNumber(r2 * 100, 0)}% variasi produksi pada validasi silang (R² ${idNumber(3, 3).format(r2)}). `;
+}

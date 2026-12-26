@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s · CocoPredict",
   },
   description:
-    "Perkiraan hasil kelapa dari umur pohon dan luas lahan dengan regresi linear. Proyek RPL, data provisional.",
+    "Perkiraan hasil kelapa dari umur pohon dan luas lahan dengan regresi linear, berbasis data penelitian petani kelapa di Aceh Barat Daya.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
